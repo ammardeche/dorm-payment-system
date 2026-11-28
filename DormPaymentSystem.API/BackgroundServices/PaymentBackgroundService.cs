@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using DormPaymentSystem.Core.Jobs;
-using Hangfire.Common;
 
 namespace DormPaymentSystem.API.BackgroundServices
 {
@@ -23,16 +22,16 @@ namespace DormPaymentSystem.API.BackgroundServices
         }
 
 
-        protected override async Task ExcureAsync(CancellationToken stoppingToken)
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
 
             while (!stoppingToken.IsCancellationRequested)
             {
                 try
                 {
-                    using (var scop = _serviceScopeFactory.CreateScope())
+                    using (var scope = _serviceScopeFactory.CreateScope())
                     {
-                        var job = scop.ServiceProvider.GetRequiredService<PaymentJob>();
+                        var job = scope.ServiceProvider.GetRequiredService<PaymentJob>();
 
                         await job.RunDailyAsync();
                     }
@@ -40,7 +39,7 @@ namespace DormPaymentSystem.API.BackgroundServices
 
                 catch (Exception ex)
                 {
-                    _logger.LogError("");
+                    _logger.LogError(ex, "Daily payment job failed");
                 }
 
                 await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
