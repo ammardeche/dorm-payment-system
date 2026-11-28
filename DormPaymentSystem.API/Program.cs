@@ -26,7 +26,6 @@ builder.Services.AddApplicationService();
 builder.Services.AddAuthenticationConfiguration(builder.Configuration);
 builder.Services.AddAuthorization();
 builder.Services.AddDataConfiguration(builder.Configuration);
-
 // ✅ CORS (INLINE — no mystery method)
 builder.Services.AddCors(options =>
 {
@@ -51,7 +50,7 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var userManager = services.GetRequiredService<UserManager<User>>();
     var context = services.GetRequiredService<DormPaymentDbContext>();
-    await AdminSeeder.SeedAdmin(userManager , context);
+    await AdminSeeder.SeedAdmin(userManager, context);
 }
 
 // Dev tools
