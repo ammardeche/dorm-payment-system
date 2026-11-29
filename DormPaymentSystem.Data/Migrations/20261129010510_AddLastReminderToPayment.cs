@@ -13,10 +13,9 @@ namespace DormPaymentSystem.Data.Migrations
         {
             migrationBuilder.AddColumn<DateTime>(
                 name: "LastReminderSentAt",
-                table: "Notifications",
+                table: "Payments",
                 type: "datetime2",
-                nullable: false,
-                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+                nullable: true);
         }
 
         /// <inheritdoc />
@@ -24,7 +23,7 @@ namespace DormPaymentSystem.Data.Migrations
         {
             migrationBuilder.DropColumn(
                 name: "LastReminderSentAt",
-                table: "Notifications");
+                table: "Payments");
         }
     }
 }

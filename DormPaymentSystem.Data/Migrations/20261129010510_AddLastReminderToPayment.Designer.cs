@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DormPaymentSystem.Data.Migrations
 {
     [DbContext(typeof(DormPaymentDbContext))]
-    [Migration("20261129001726_AddLastReminderToPayment")]
+    [Migration("20261129010510_AddLastReminderToPayment")]
     partial class AddLastReminderToPayment
     {
         /// <inheritdoc />
@@ -216,9 +216,6 @@ namespace DormPaymentSystem.Data.Migrations
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime>("LastReminderSentAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -283,6 +280,9 @@ namespace DormPaymentSystem.Data.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastReminderSentAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("Method")
                         .HasColumnType("int");

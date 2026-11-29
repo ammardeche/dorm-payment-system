@@ -17,7 +17,6 @@ namespace DormPaymentSystem.Core.Entities
         public bool IsRead { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ReadAt { get; set; }
-        public DateTime LastReminderSentAt { get; set; }
         public int BuildingId { get; set; }
 
         // who receives this notification

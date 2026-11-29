@@ -35,14 +35,22 @@ namespace DormPaymentSystem.Core.Rules
         public static bool ShouldSendReminder(DateTime? lastSentAt, DateTime today, int intervalDays)
         {
 
-            intervalDays = (today - lastSentAt.Value.Date).Days;
+            // check the last sent reminder for the payment 
+            // it mean reminder for PaymentA was 16Nov after 7 check the last sent if 
+            if (lastSentAt == null) return true;
 
-            if (lastSentAt == null || lastSentAt >= intervalDays)
+            // the distance in days between today and lastSentAt
+
+            var daysSince = (today - lastSentAt.Value.Date).Days;
+
+            if (daysSince >= intervalDays)
             {
                 return true;
             }
 
-        
+            return false;
+
+
 
         }
 

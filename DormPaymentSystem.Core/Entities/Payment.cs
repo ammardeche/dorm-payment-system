@@ -19,10 +19,12 @@ namespace DormPaymentSystem.Core.Entities
         public string? Note { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
+        public DateTime? LastReminderSentAt { get; set; } = null;
+
         public int PaymentMonth { get; set; }
         public int PaymentYear { get; set; }
         public int DaysLate { get; set; }
-        public int BuildingId {get;set;}
+        public int BuildingId { get; set; }
 
         // who recorded this payment (admin or receptionist)
         public string? ReceivedById { get; set; }
@@ -37,7 +39,7 @@ namespace DormPaymentSystem.Core.Entities
         // to know who paid → payment.Reservation.Student or payment.Reservation.Guest
         public int ReservationId { get; set; }
         public Reservation Reservation { get; set; } = null!;
-        public Building Building {get;set;} = null!;
+        public Building Building { get; set; } = null!;
     }
 
 }
