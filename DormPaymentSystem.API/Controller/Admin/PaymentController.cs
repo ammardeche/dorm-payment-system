@@ -99,12 +99,7 @@ namespace DormPaymentSystem.API.Controller
             ));
         }
 
-
-
     }
-
-
-
 
 }
 
