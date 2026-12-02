@@ -235,9 +235,7 @@ namespace DormPaymentSystem.Core.Services
                 BuildingId = buildingId
 
             };
-
             return await _notificationRepository.CreateNotification(notificaiton);
-
         }
     }
 
