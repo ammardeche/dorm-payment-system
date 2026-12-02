@@ -19,17 +19,25 @@ namespace DormPaymentSystem.Core.Services
         private readonly IPaymentRepository _paymentRepository;
         private readonly IReservationRepository _reservationRepository;
         private readonly IDormitorySettingsRepository _settingsRepository;
+        private readonly INotificationService _notificationService;
+        private readonly IUnitOfWork _unitOfWork;
 
         // no longer needs IStudentRepository or IGuestRepository
         // payment only knows its ReservationId
         public PaymentService(
             IDormitorySettingsRepository settingsRepository,
             IPaymentRepository paymentRepository,
-            IReservationRepository reservationRepository)
+            IReservationRepository reservationRepository,
+            INotificationService notificationService,
+            IUnitOfWork unitOfWork
+
+            )
         {
             _paymentRepository = paymentRepository;
             _reservationRepository = reservationRepository;
             _settingsRepository = settingsRepository;
+            _unitOfWork = unitOfWork;
+            _notificationService = notificationService;
         }
 
         public async Task<(IEnumerable<Payment> Items, int TotalCount)> GetAllPaymentsAsync(
@@ -221,6 +229,37 @@ namespace DormPaymentSystem.Core.Services
 
 
             return overduePayments.Count();
+
+        }
+
+        public async Task SendOverdueRemindersAsync(int reservationId)
+        {
+            var payments = await _paymentRepository.GetOverduePaymentsWithStudent(reservationId);
+
+            var today = DateTime.UtcNow.Date;
+            foreach (var payment in payments)
+            {
+                if (!PaymentRules.ShouldSendReminder(payment.LastReminderSentAt, today, 7))
+                    continue;
+
+                var student = payment.Reservation.Student;
+                if (student == null)
+                    continue;
+
+                var title = "Payment overdue";
+                var message = $"Your payment of {payment.Amount} zł for {payment.PaymentMonth}/{payment.PaymentYear} is overdue by {payment.DaysLate} days.";
+
+                await _unitOfWork.ExecuteInTransactionAsync(async () =>
+                {
+                    await _notificationService.SendReminderNotificationAsync(
+                        student.UserId, payment.BuildingId, title, message);
+
+                    payment.LastReminderSentAt = today;
+                    await _paymentRepository.UpdatePayment(payment);
+                });
+            }
+
+
 
         }
     }
