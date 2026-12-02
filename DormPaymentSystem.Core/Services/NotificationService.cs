@@ -219,6 +219,26 @@ namespace DormPaymentSystem.Core.Services
         {
             return await _notificationRepository.GetUnreadCount(userId);
         }
+
+        public async Task<Notification> SendReminderNotificationAsync(string recipientUserId, int buildingId, string title, string message)
+        {
+
+            Notification notificaiton = new Notification
+            {
+                Title = title,
+                Message = message,
+                Type = NotificationType.PaymentReminder,
+                RecipientUserId = recipientUserId,
+                SenderUserId = null,    // system generated
+                CreatedAt = DateTime.UtcNow,
+                IsRead = false,
+                BuildingId = buildingId
+
+            };
+
+            return await _notificationRepository.CreateNotification(notificaiton);
+
+        }
     }
 
 }

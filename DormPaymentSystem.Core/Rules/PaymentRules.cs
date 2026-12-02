@@ -43,14 +43,7 @@ namespace DormPaymentSystem.Core.Rules
 
             var daysSince = (today - lastSentAt.Value.Date).Days;
 
-            if (daysSince >= intervalDays)
-            {
-                return true;
-            }
-
             return daysSince >= intervalDays;
-
-
 
         }
 

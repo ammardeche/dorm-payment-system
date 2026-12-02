@@ -56,6 +56,12 @@ namespace DormPaymentSystem.Core.Interfaces
         Task MarkAsReadAsync(int notificationId, string userId);
         Task MarkAllAsReadAsync(string userId);
 
+        Task<Notification> SendReminderNotificationAsync(
+            string recipientUserId,
+            int buildingId,
+            string title,
+            string message
+        );
         Task<int> GetUnreadCountAsync(string userId);
     }
 }
