@@ -48,22 +48,11 @@ namespace DormPaymentSystem.Core.Rules
                 return true;
             }
 
-            return false;
+            return daysSince >= intervalDays;
 
 
 
         }
-
-
-
-
-
-
-
-
-
-        
-
 
 
     }

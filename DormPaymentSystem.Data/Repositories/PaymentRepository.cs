@@ -149,5 +149,13 @@ namespace DormPaymentSystem.Data.Repositories
             p => (p.Status == PaymentStatus.Pending || p.Status == PaymentStatus.Overdue) && p.DueDate < today && !p.IsDeleted)
             .ToListAsync();
         }
+
+        // we create this method why ? because if we use the getAllPayments we will receive 10 payment only with each request and we want to send reminder for all overdue payments for a specific reservation so we create this method to get all overdue payments for a specific reservation
+        public async Task<List<Payment>> GetOverduePaymentsWithStudent(int reservationId)
+        {
+            return await _context.Payments.
+            Include(p => p.Reservation)
+            .ThenInclude(r => r.Student).Where(p => p.ReservationId == reservationId && p.Status == PaymentStatus.Overdue && !p.IsDeleted).ToListAsync();
+        }
     }
 }

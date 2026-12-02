@@ -27,6 +27,7 @@ namespace DormPaymentSystem.Data.Repositories
         Task<bool> DeletePayment(Payment payment);
         Task<bool> HasUnpaidPayment(int studentId);
         Task<bool> PaymentExists(int id);
+        Task<List<Payment>> GetOverduePaymentsWithStudent(int reservationId);
         Task<bool> PaymentExistsForMonth(int reservationId, int month, int year);
         Task<List<Payment>> GetOverduePayments(DateTime today);
         Task SaveChanges();
