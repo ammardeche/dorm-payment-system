@@ -32,8 +32,9 @@ namespace DormPaymentSystem.Core.Jobs
         public async Task RunDailyAsync()
         {
             var reservations = await _reservationRepository.GetAllActiveStudentReservations();
-            _logger.LogInformation("job started {count} reservations ", reservations.Count);
+            _logger.LogInformation("Job started. {Count} reservations", reservations.Count);
 
+            // Phase 1: create the missing monthly payments
             int failed = 0;
             foreach (var reservation in reservations)
             {
@@ -48,9 +49,27 @@ namespace DormPaymentSystem.Core.Jobs
                 }
             }
 
+            // Phase 2: mark late payments (this updates Status and DaysLate)
             var overdueCount = await _paymentService.MarkOverduePaymentsAsync();
-            _logger.LogInformation("Job finished. Total: {Total}, Failed: {Failed}, Overdue: {Overdue}",
-            reservations.Count, failed, overdueCount);
+
+            // Phase 3: send reminders. After phase 2, so Status and DaysLate are fresh
+            int reminderFailed = 0;
+            foreach (var reservation in reservations)
+            {
+                try
+                {
+                    await _paymentService.SendOverdueRemindersAsync(reservation.Id);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Reminder failed for reservation {Id}", reservation.Id);
+                    reminderFailed++;
+                }
+            }
+
+            _logger.LogInformation(
+                "Job finished. Total: {Total}, Failed: {Failed}, Overdue: {Overdue}, ReminderFailed: {ReminderFailed}",
+                reservations.Count, failed, overdueCount, reminderFailed);
 
         }
     }

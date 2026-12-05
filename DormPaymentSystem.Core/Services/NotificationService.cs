@@ -223,7 +223,7 @@ namespace DormPaymentSystem.Core.Services
         public async Task<Notification> SendReminderNotificationAsync(string recipientUserId, int buildingId, string title, string message)
         {
 
-            Notification notificaiton = new Notification
+            Notification notification = new Notification
             {
                 Title = title,
                 Message = message,
@@ -235,7 +235,7 @@ namespace DormPaymentSystem.Core.Services
                 BuildingId = buildingId
 
             };
-            return await _notificationRepository.CreateNotification(notificaiton);
+            return await _notificationRepository.CreateNotification(notification);
         }
     }
 

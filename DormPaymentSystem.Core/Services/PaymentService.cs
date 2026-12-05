@@ -259,8 +259,6 @@ namespace DormPaymentSystem.Core.Services
                 });
             }
 
-
-
         }
     }
 
