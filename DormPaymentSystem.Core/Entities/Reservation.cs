@@ -22,12 +22,12 @@ namespace DormPaymentSystem.Core.Entities
 
         // StudentStay   → StudentMonthlyRate x months
         // GuestStay     → GuestRatePerNight x nights
-        // InvitationStay → always 0
+        // InvitationStay → guest rate per night 25 or 27 zl (to implement)
         public decimal TotalAmount { get; set; }
 
         // always set — every stay is in a room
         public int RoomId { get; set; }
-        public int BuildingId {get;set; }
+        public int BuildingId { get; set; }
         public Room Room { get; set; } = null!;
 
         // only ONE of these three is set depending on Type
@@ -43,7 +43,7 @@ namespace DormPaymentSystem.Core.Entities
         // navigation
         public ICollection<Payment> Payments { get; set; } = new List<Payment>();
 
-        public Building Building {get;set;} = null!;
- 
+        public Building Building { get; set; } = null!;
+
     }
 }

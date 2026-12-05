@@ -38,7 +38,10 @@ namespace DormPaymentSystem.API.Controller.Admin
             var settings =
                 await _service.CreateSettingsAsync(
                     req.GuestRatePerNight,
-                    req.StudentMonthlyRate);
+                    req.StudentDoubleRate,
+                    req.InvitationRatePerNight
+
+                    );
 
             return Ok(
                 new Response<DormitorySettingsResponse>(
@@ -52,7 +55,9 @@ namespace DormPaymentSystem.API.Controller.Admin
             var settings =
                 await _service.UpdateSettingsAsync(
                     req.GuestRatePerNight,
-                    req.StudentMonthlyRate);
+                    req.StudentDoubleRate,
+                    req.InvitationRatePerNight
+                    );
 
             return Ok(
                 new Response<DormitorySettingsResponse>(

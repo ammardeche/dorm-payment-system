@@ -11,7 +11,9 @@ namespace DormPaymentSystem.Core.Entities
 
         public decimal GuestRatePerNight { get; set; }
 
-        public decimal StudentMonthlyRate { get; set; }
+        public decimal StudentDoubleRate { get; set; }
+
+        public decimal InvitationRatePerNight { get; set; }
 
         // track when this pricing became active
         public DateTime EffectiveFrom { get; set; } = DateTime.UtcNow;

@@ -10,7 +10,8 @@ namespace DormPaymentSystem.API.DTOs.Request
 
         public decimal GuestRatePerNight { get; set; }
 
-        public decimal StudentMonthlyRate { get; set; }
+        public decimal StudentDoubleRate { get; set; }
+        public decimal InvitationRatePerNight { get; set; }
 
         public DateTime EffectiveFrom { get; set; }
 

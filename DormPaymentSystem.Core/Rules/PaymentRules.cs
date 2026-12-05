@@ -26,9 +26,7 @@ namespace DormPaymentSystem.Core.Rules
 
         public static decimal CalculateMonthAmount(DateTime checkIn, decimal monthlyRate, int year, int month)
         {
-
             return monthlyRate;
-
         }
 
 

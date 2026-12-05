@@ -12,10 +12,16 @@ namespace DormPaymentSystem.Core.Interfaces
 
         Task<DormitorySettings> CreateSettingsAsync(
             decimal guestRatePerNight,
-            decimal studentMonthlyRate);
+            decimal studentDoubleRate,
+            decimal InvitationRatePerNight
+
+            );
 
         Task<DormitorySettings> UpdateSettingsAsync(
             decimal guestRatePerNight,
-            decimal studentMonthlyRate);
+            decimal studentDoubleRate,
+            decimal InvitationRatePerNight
+
+            );
     }
 }
