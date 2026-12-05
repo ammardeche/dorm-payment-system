@@ -1,0 +1,4 @@
+POST {{baseUrl}}/api/auth/student-login
+Content-Type: application/json
+
+{ "studentNumber": "s025858", "password": "Student@123" }

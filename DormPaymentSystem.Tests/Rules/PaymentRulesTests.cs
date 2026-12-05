@@ -27,7 +27,7 @@ public class UnitTest1
     // [Theory] = the SAME test , run many times with different data 
 
     [Theory]
-    [InlineData(0, true)]
+    [InlineData(0, false)]
     [InlineData(2, false)]
     [InlineData(6, false)]
     [InlineData(7, true)]

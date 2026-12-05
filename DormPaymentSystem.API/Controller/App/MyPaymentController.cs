@@ -106,14 +106,15 @@ namespace DormPaymentSystem.API.Controller.App
             var totalExpected = payments.Sum(p => p.Amount); // ALL generated invoices
             var TotalPaid = payments.Where(p => p.Status == PaymentStatus.Paid).Sum(p => p.Amount);
             var TotalPending = payments.Where(p => p.Status == PaymentStatus.Pending).Sum(p => p.Amount);
+            var TotalOverdue = payments.Where(p => p.Status == PaymentStatus.Overdue).Sum(p => p.Amount);
+
             var summary = new PaymentSummaryResponse
             {
                 TotalPaid = TotalPaid,
                 TotalPending = TotalPending,
+                TotalOverdue = TotalOverdue,
                 PendingCount = payments.Count(p => p.Status == PaymentStatus.Pending),
                 OverdueCount = payments.Count(p => p.Status == PaymentStatus.Overdue),
-
-
                 TotalExpected = totalExpected,
                 RemainingBalance = totalExpected - TotalPaid
             };
