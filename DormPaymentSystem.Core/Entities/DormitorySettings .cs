@@ -12,6 +12,7 @@ namespace DormPaymentSystem.Core.Entities
         public decimal GuestRatePerNight { get; set; }
 
         public decimal StudentDoubleRate { get; set; }
+        public decimal StudentSingleRate { get; set; }
 
         public decimal InvitationRatePerNight { get; set; }
 

@@ -32,15 +32,17 @@ namespace DormPaymentSystem.Core.Services
 
         public async Task<DormitorySettings> CreateSettingsAsync(
             decimal guestRatePerNight,
-            decimal StudentDoubleRate,
-            decimal InvitationRatePerNight
+            decimal studentDoubleRate,
+            decimal studentSingleRate,
+            decimal invitationRatePerNight
             )
         {
             var settings = new DormitorySettings
             {
                 GuestRatePerNight = guestRatePerNight,
-                StudentDoubleRate = StudentDoubleRate,
-                InvitationRatePerNight = InvitationRatePerNight,
+                StudentDoubleRate = studentDoubleRate,
+                StudentSingleRate = studentSingleRate,
+                InvitationRatePerNight = invitationRatePerNight,
                 EffectiveFrom = DateTime.UtcNow
             };
 
@@ -49,8 +51,9 @@ namespace DormPaymentSystem.Core.Services
 
         public async Task<DormitorySettings> UpdateSettingsAsync(
             decimal guestRatePerNight,
-            decimal StudentDoubleRate,
-            decimal InvitationRatePerNight)
+            decimal studentDoubleRate,
+            decimal studentSingleRate,
+            decimal invitationRatePerNight)
         {
             var settings =
                 await _repository.GetCurrentSettings();
@@ -60,8 +63,9 @@ namespace DormPaymentSystem.Core.Services
                     "Dormitory settings not found.");
 
             settings.GuestRatePerNight = guestRatePerNight;
-            settings.StudentDoubleRate = StudentDoubleRate;
-            settings.InvitationRatePerNight = InvitationRatePerNight;
+            settings.StudentDoubleRate = studentDoubleRate;
+            settings.StudentSingleRate = studentSingleRate;
+            settings.InvitationRatePerNight = invitationRatePerNight;
 
             settings.UpdatedAt = DateTime.UtcNow;
 

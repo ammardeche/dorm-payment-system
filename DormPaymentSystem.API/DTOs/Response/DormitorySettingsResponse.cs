@@ -11,6 +11,7 @@ namespace DormPaymentSystem.API.DTOs.Response
         public int Id { get; set; }
         public decimal GuestRatePerNight { get; set; }
         public decimal StudentDoubleRate { get; set; }
+        public decimal StudentSingleRate { get; set; }
         public decimal InvitationRatePerNight { get; set; }
 
         public DateTime EffectiveFrom { get; set; }
@@ -21,6 +22,7 @@ namespace DormPaymentSystem.API.DTOs.Response
             Id = settings.Id;
             GuestRatePerNight = settings.GuestRatePerNight;
             StudentDoubleRate = settings.StudentDoubleRate;
+            StudentSingleRate = settings.StudentSingleRate;
             InvitationRatePerNight = settings.InvitationRatePerNight;
             EffectiveFrom = settings.EffectiveFrom;
         }

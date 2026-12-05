@@ -126,7 +126,7 @@ namespace DormPaymentSystem.Core.Services
                     RoomId = roomId,
                     CheckIn = checkIn,
                     CheckOut = null,            // unknown — set when student leaves
-                    RateSnapshot = settings.StudentMonthlyRate,
+                    RateSnapshot = settings.StudentDoubleRate,
                     TotalAmount = 0             // grows each month as payments are added
                 };
 
