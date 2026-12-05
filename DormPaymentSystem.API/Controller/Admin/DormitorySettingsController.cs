@@ -39,6 +39,7 @@ namespace DormPaymentSystem.API.Controller.Admin
                 await _service.CreateSettingsAsync(
                     req.GuestRatePerNight,
                     req.StudentDoubleRate,
+                    req.StudentSingleRate,
                     req.InvitationRatePerNight
 
                     );
@@ -56,6 +57,7 @@ namespace DormPaymentSystem.API.Controller.Admin
                 await _service.UpdateSettingsAsync(
                     req.GuestRatePerNight,
                     req.StudentDoubleRate,
+                    req.StudentSingleRate,
                     req.InvitationRatePerNight
                     );
 
