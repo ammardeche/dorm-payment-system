@@ -2,7 +2,7 @@
 
 namespace DormPaymentSystem.Tests;
 
-public class UnitTest1
+public class PaymentRulesTests
 {
     [Fact]
     // Method_condition_expectedResult
