@@ -331,10 +331,20 @@ namespace DormPaymentSystem.Core.Services
                 throw new AppConflictException("The student has no active reservation, so there is no room for the guest.");
             }
 
+            // get pricing BEFORE the transaction: if the rate is wrong, nothing is saved
             var settings = await _settingsRepository.GetCurrentSettings();
+            if (settings == null)
+                throw new AppValidationException("Dormitory pricing is not configured. Contact admin.");
+
+            // guard: a 0 rate must never become an invitation reservation
+            if (settings.InvitationRatePerNight <= 0)
+                throw new AppValidationException("Invitation rate is not configured. Contact admin.");
 
             var checkIn = DateTime.UtcNow;
             var checkOut = checkIn.AddDays(1);
+
+            // same formula as the guest stay: rate x nights (one night for now)
+            var nights = (int)Math.Ceiling((checkOut - checkIn).TotalDays);
 
             Reservation reservation = null!;
 
@@ -350,8 +360,8 @@ namespace DormPaymentSystem.Core.Services
                     RoomId = inviterReservation.RoomId,
                     CheckIn = checkIn,
                     CheckOut = checkOut,
-                    RateSnapshot = settings!.InvitationRatePerNight,
-                    TotalAmount = 0
+                    RateSnapshot = settings.InvitationRatePerNight,
+                    TotalAmount = settings.InvitationRatePerNight * nights
                 };
 
                 await _reservationRepository.CreateReservation(reservation);
