@@ -181,6 +181,10 @@ namespace DormPaymentSystem.Core.Services
             if (reservation.Type != ReservationType.StudentStay)
                 return;
 
+            if (reservation.RateSnapshot <= 0)
+                throw new AppValidationException(
+                    $"Reservation {reservation.Id} has an invalid rate ({reservation.RateSnapshot}).");
+
             var settings = await _settingsRepository.GetCurrentSettings();
             if (settings == null) return;
 
@@ -258,6 +262,8 @@ namespace DormPaymentSystem.Core.Services
                     await _paymentRepository.UpdatePayment(payment);
                 });
             }
+
+
 
         }
     }

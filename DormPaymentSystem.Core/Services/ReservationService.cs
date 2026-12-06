@@ -112,7 +112,14 @@ namespace DormPaymentSystem.Core.Services
                 throw new AppValidationException("Dormitory pricing not configured. Contact admin.");
 
             //  here we need to create a transaction to ensure that all operations are atomic and consistent. If any step fails, the entire operation should be rolled back to maintain data integrity.
+            var monthlyRate = PaymentRules.GetMonthlyRate(
+                  room.Capacity,
+                doubleRate: settings.StudentDoubleRate,
+                     singleRate: settings.StudentSingleRate);
 
+
+            if (monthlyRate <= 0)
+                throw new AppValidationException("Room rate is not configured. Contact admin.");
             Reservation reservation = null!;
 
             await _unitOfWork.ExecuteInTransactionAsync(async () =>
@@ -126,7 +133,7 @@ namespace DormPaymentSystem.Core.Services
                     RoomId = roomId,
                     CheckIn = checkIn,
                     CheckOut = null,            // unknown — set when student leaves
-                    RateSnapshot = PaymentRules.GetMonthlyRate(room.Capacity, doubleRate: settings.StudentDoubleRate, singleRate: settings.StudentSingleRate),
+                    RateSnapshot = monthlyRate,
                     TotalAmount = 0             // grows each month as payments are added
                 };
 
@@ -324,6 +331,8 @@ namespace DormPaymentSystem.Core.Services
                 throw new AppConflictException("The student has no active reservation, so there is no room for the guest.");
             }
 
+            var settings = await _settingsRepository.GetCurrentSettings();
+
             var checkIn = DateTime.UtcNow;
             var checkOut = checkIn.AddDays(1);
 
@@ -341,7 +350,7 @@ namespace DormPaymentSystem.Core.Services
                     RoomId = inviterReservation.RoomId,
                     CheckIn = checkIn,
                     CheckOut = checkOut,
-                    RateSnapshot = 0,
+                    RateSnapshot = settings!.InvitationRatePerNight,
                     TotalAmount = 0
                 };
 

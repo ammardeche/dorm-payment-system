@@ -108,7 +108,15 @@ namespace DormPaymentSystem.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("StudentMonthlyRate")
+                    b.Property<decimal>("InvitationRatePerNight")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("StudentDoubleRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("StudentSingleRate")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 

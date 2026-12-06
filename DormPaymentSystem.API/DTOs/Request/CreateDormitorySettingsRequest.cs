@@ -12,6 +12,7 @@ namespace DormPaymentSystem.API.DTOs.Request
         [Required]
         public decimal GuestRatePerNight { get; set; }
         [Required]
+        [Range(0.01, 100000)]
         public decimal StudentDoubleRate { get; set; }
         [Required]
         public decimal StudentSingleRate { get; set; }
