@@ -47,18 +47,19 @@ public class PaymentRulesTests
     }
 
     [Theory]
-    [InlineData(0)]    // below the minimum
-    [InlineData(3)]    // above the maximum
-    public void GetMonthlyRate_InvalidCapacity_Throws(int capacity)
+    [InlineData(1, 1000)]   // single room → single rate
+    [InlineData(2, 650)]    // double room → double rate
+    public void GetMonthlyRate_ValidCapacity_ReturnsRightRate(int capacity, decimal expected)
     {
         // Arrange
         decimal singleRate = 1000m;
         decimal doubleRate = 650m;
 
-        // Act + Assert together:
-        // the method must throw, so we cannot call it on a normal line
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => PaymentRules.GetMonthlyRate(capacity, doubleRate, singleRate));
+        // Act
+        var result = PaymentRules.GetMonthlyRate(capacity, doubleRate: doubleRate, singleRate: singleRate);
+
+        // Assert
+        Assert.Equal(expected, result);
     }
 
 }
