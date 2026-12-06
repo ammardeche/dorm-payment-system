@@ -269,9 +269,12 @@ namespace DormPaymentSystem.Core.Services
 
             if (reservation.Type == ReservationType.StudentStay && reservation.StudentId.HasValue)
             {
+                // business rule: a student cannot leave while any payment is not paid.
+                // 409 Conflict (not 422): the data is valid, but the CURRENT STATE of the
+                // student (unpaid months) blocks the action. The receptionist fixes the state, then retries.
                 if (await _paymentRepository.HasUnpaidPayment(reservation.StudentId.Value))
                 {
-                    throw new AppValidationException("student has unpaid months");
+                    throw new AppConflictException("Student has unpaid payments and cannot check out.");
                 }
             }
 

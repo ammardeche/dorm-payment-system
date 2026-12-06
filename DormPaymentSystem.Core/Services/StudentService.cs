@@ -159,7 +159,8 @@ namespace DormPaymentSystem.Core.Services
 
             var canLeave = await CanStudentLeaveAsync(studentId);
             if (!canLeave)
-                throw new AppValidationException("Student has unpaid months and cannot leave.");
+                // same rule as check-out, same status: 409 because the state blocks the action
+                throw new AppConflictException("Student has unpaid payments and cannot leave.");
 
             var activeReservation = await _reservationService.GetActiveReservationByStudentIdAsync(studentId);
             if (activeReservation != null)
