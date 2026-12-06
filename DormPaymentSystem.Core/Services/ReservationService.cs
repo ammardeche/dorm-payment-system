@@ -126,7 +126,7 @@ namespace DormPaymentSystem.Core.Services
                     RoomId = roomId,
                     CheckIn = checkIn,
                     CheckOut = null,            // unknown — set when student leaves
-                    RateSnapshot = PaymentRules.GetMonthlyRate(room.Capacity, settings.StudentSingleRate, settings.StudentDoubleRate),
+                    RateSnapshot = PaymentRules.GetMonthlyRate(room.Capacity, settings.StudentDoubleRate, settings.StudentSingleRate),
                     TotalAmount = 0             // grows each month as payments are added
                 };
 
@@ -136,7 +136,7 @@ namespace DormPaymentSystem.Core.Services
                 var firstPayment = new Payment
                 {
                     ReservationId = reservation.Id,
-                    Amount = PaymentRules.CalculateMonthAmount(checkIn, settings.StudentMonthlyRate, checkIn.Year, checkIn.Month),
+                    Amount = PaymentRules.CalculateMonthAmount(checkIn, reservation.RateSnapshot, checkIn.Year, checkIn.Month),
                     PaymentMonth = checkIn.Month,
                     PaymentYear = checkIn.Year,
                     DueDate = PaymentRules.CalculateDueDate(checkIn.Date, checkIn.Year, checkIn.Month),
