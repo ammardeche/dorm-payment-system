@@ -246,8 +246,14 @@ namespace DormPaymentSystem.Data.Data
                 .HasPrecision(18, 2);
 
             modelBuilder.Entity<DormitorySettings>()
-                .Property(d => d.StudentMonthlyRate)
+                .Property(d => d.StudentDoubleRate)
                 .HasPrecision(18, 2);
+            modelBuilder.Entity<DormitorySettings>()
+              .Property(d => d.StudentSingleRate)
+              .HasPrecision(18, 2);
+            modelBuilder.Entity<DormitorySettings>()
+              .Property(d => d.InvitationRatePerNight)
+              .HasPrecision(18, 2);
 
             // guests
 
