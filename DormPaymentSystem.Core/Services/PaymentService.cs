@@ -149,13 +149,9 @@ namespace DormPaymentSystem.Core.Services
             if (startDate >= endDate)
                 throw new AppValidationException("Start date must be before end date.");
 
-            var (payments, _) = await _paymentRepository.GetAllPayments(
-                startDate: startDate,
-                endDate: endDate,
-                status: PaymentStatus.Paid,
-                pageSize: 100);
+            return await _paymentRepository.GetTotalCollected(startDate, endDate);
 
-            return payments.Sum(p => p.Amount);
+
         }
 
         // thin method on purpose: there is no business rule here, only the numbers from the repository

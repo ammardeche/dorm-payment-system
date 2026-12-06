@@ -31,6 +31,7 @@ namespace DormPaymentSystem.Data.Repositories
         Task<bool> PaymentExistsForMonth(int reservationId, int month, int year);
         Task<List<Payment>> GetOverduePayments(DateTime today);
         Task<OverdueSummaryResponse> GetOverdueSummary();
+        Task<decimal> GetTotalCollected(DateTime start, DateTime end);
         Task SaveChanges();
     }
 }

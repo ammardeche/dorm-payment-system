@@ -186,5 +186,16 @@ namespace DormPaymentSystem.Data.Repositories
             Include(p => p.Reservation)
             .ThenInclude(r => r.Student).Where(p => p.ReservationId == reservationId && p.Status == PaymentStatus.Overdue && !p.IsDeleted).ToListAsync();
         }
+
+        public async Task<decimal> GetTotalCollected(DateTime start, DateTime end)
+        {
+            return await _context.Payments
+            .Where(
+                p => p.Status == PaymentStatus.Paid &&
+                p.PaymentDate >= start && p.PaymentDate < end &&
+                !p.IsDeleted
+                )
+            .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+        }
     }
 }
