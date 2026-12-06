@@ -8,7 +8,7 @@ Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 X-Building-Id: {{buildingId}}
 
-{ "guestRatePerNight": 25.50, "studentMonthlyRate": 650.00, "effectiveFrom": "2026-07-01T00:00:00Z" }
+{ "guestRatePerNight": 25.00, "studentDoubleRate": 650.00, "studentSingleRate": 1000.00, "invitationRatePerNight": 25.00, "effectiveFrom": "2026-07-01T00:00:00Z" }
 
 ### 2) Room 101
 POST {{baseUrl}}/api/admin/room/create

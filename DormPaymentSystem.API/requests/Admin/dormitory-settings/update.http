@@ -10,6 +10,8 @@ X-Building-Id: {{buildingId}}
 
 
 {
-  "guestRatePerNight": 25.50,
-  "studentMonthlyRate": 650.00
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00
 }

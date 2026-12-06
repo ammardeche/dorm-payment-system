@@ -20,6 +20,7 @@ namespace DormPaymentSystem.Core.Entities
         // never changes even if admin updates prices later
         public decimal RateSnapshot { get; set; }
 
+        // StudentStay   → monthly rate (double or single room, chosen by room capacity) x months
         // GuestStay     → GuestRatePerNight x nights
         // InvitationStay → guest rate per night 25 or 27 zl (to implement)
         public decimal TotalAmount { get; set; }
