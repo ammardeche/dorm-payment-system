@@ -46,5 +46,18 @@ namespace DormPaymentSystem.Core.Rules
         }
 
 
+        public static decimal GetMonthlyRate(int capacity, decimal doubleRate, decimal singleRate)
+        {
+
+            if (capacity < 1 || capacity > 2)
+            {
+                throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "Room capacity must be 1 or 2.");
+            }
+            if (capacity == 1) return singleRate;
+            return doubleRate;
+
+        }
+
+
     }
 }
