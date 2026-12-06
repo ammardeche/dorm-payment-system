@@ -9,10 +9,10 @@ Authorization: Bearer {{rec1Token}}
 X-Building-Id: 1
 
 {
-  "FirstName": "Youcef",
+  "FirstName": "kanibal",
   "LastName": "Test",
   "Email": "youcef.test@student.com",
-  "StudentNumber": "s025845",
+  "StudentNumber": "s057845",
   "PhoneNumber": "500100100",
   "Password": "Student@123"
 }

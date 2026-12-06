@@ -14,8 +14,8 @@
 #     WHERE s.IsActive = 1 AND NOT EXISTS (SELECT 1 FROM Reservations r WHERE r.StudentId = s.Id AND r.Status = 0);
 #   SELECT Id, Capacity, CurrentOccupancy FROM Rooms;   -- Capacity 1 = single, 2 = double
 
-@freeStudentA = 10
-@freeStudentB = 11
+@freeStudentA = 5
+@freeStudentB = 6
 @doubleRoomId = 2
 @singleRoomId = 1
 @secondInvitationId = 0   # set after you create a 2nd pending invitation (step 3.5)
@@ -23,16 +23,19 @@
 # ============================================================
 # 1) SETTINGS: the API door must refuse bad rates
 # ============================================================
+@piotrToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjNjMTFkMTIxLTc2MDctNDlkNC05MWE2LTBkNWU1ZTg5YzkzOSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Im1hbmFnZXIxQGRvcm0ubG9jYWwiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiUGlvdHIgS293YWxza2kiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJNYW5hZ2VyIiwiZXhwIjoxODU1MzkxNDA3LCJpc3MiOiJEb3JtUGF5bWVudFN5c3RlbUFQSSIsImF1ZCI6IkRvcm1QYXltZW50U3lzdGVtQ2xpZW50cyJ9.lsvWnVMNtRyHTBD6ggxdeXgjzTJ39gaLSdJ7Aw4j0g8
+
+@rec1Token =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY1YTU0YzA5LTQ0ZjctNDk1MS05NjI1LWY2ZWU3N2ZmYzNmYyIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6InJlY2VwdGlvbjFAZG9ybS5sb2NhbCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJSZWNlcHRpb24xIFRlc3QiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJSZWNlcHRpb25pc3QiLCJleHAiOjE4NTUzOTIxNzAsImlzcyI6IkRvcm1QYXltZW50U3lzdGVtQVBJIiwiYXVkIjoiRG9ybVBheW1lbnRTeXN0ZW1DbGllbnRzIn0.adYv3VJCtubwSMtHnr7ZyueYcN1R8wu-ynk4Cvn-S0A
 
 ### 1.1 Read the current settings                        # EXPECT 200, double 650, single 1000, invitation 25
 GET {{baseUrl}}/api/admin/dormitorysettings
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{piotrToken}}
 X-Building-Id: 1
 
 ### 1.2 Single rate = 0                                   # EXPECT 400 (Range)
 PUT {{baseUrl}}/api/admin/dormitorysettings/update
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{piotrToken}}
 X-Building-Id: 1
 
 { "guestRatePerNight": 25.00, "studentDoubleRate": 650.00, "studentSingleRate": 0, "invitationRatePerNight": 25.00 }
@@ -40,7 +43,7 @@ X-Building-Id: 1
 ### 1.3 Double rate negative                              # EXPECT 400 (Range)
 PUT {{baseUrl}}/api/admin/dormitorysettings/update
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{piotrToken}}
 X-Building-Id: 1
 
 { "guestRatePerNight": 25.00, "studentDoubleRate": -5, "studentSingleRate": 1000.00, "invitationRatePerNight": 25.00 }
@@ -56,8 +59,8 @@ X-Building-Id: 1
 ### 1.5 Valid values (also puts the right prices back)    # EXPECT 200 and the same numbers in the response
 PUT {{baseUrl}}/api/admin/dormitorysettings/update
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
-X-Building-Id: 1
+Authorization: Bearer {{piotrToken}}
+-Building-Id: 1
 
 { "guestRatePerNight": 25.00, "studentDoubleRate": 650.00, "studentSingleRate": 1000.00, "invitationRatePerNight": 25.00 }
 
@@ -68,7 +71,7 @@ X-Building-Id: 1
 ### 2.1 Free student in a DOUBLE room (capacity 2)        # EXPECT 200
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{rec1Token}}
 X-Building-Id: 1
 
 { "StudentId": {{freeStudentA}}, "RoomId": {{doubleRoomId}}, "CheckIn": "2026-12-06T00:00:00" }
@@ -79,7 +82,7 @@ X-Building-Id: 1
 ### 2.2 Free student in a SINGLE room (capacity 1)        # EXPECT 200
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{rec1Token}}
 X-Building-Id: 1
 
 { "StudentId": {{freeStudentB}}, "RoomId": {{singleRoomId}}, "CheckIn": "2026-12-06T00:00:00" }
@@ -93,10 +96,10 @@ X-Building-Id: 1
 ### 2.3 Reservation with single rate = 0                  # EXPECT 422 "Room rate is not configured" (AppValidationException = 422)
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{rec1Token}}
 X-Building-Id: 1
 
-{ "StudentId": 12, "RoomId": {{singleRoomId}}, "CheckIn": "2026-12-06T00:00:00" }
+{ "StudentId": 5, "RoomId": {{singleRoomId}}, "CheckIn": "2026-12-06T00:00:00" }
 
 # SQL after: UPDATE DormitorySettings SET StudentSingleRate = 1000;
 #   and check nothing was saved: SELECT COUNT(*) FROM Reservations WHERE StudentId = 12;  EXPECT 0
@@ -109,7 +112,7 @@ X-Building-Id: 1
 # @name invite
 POST {{baseUrl}}/api/app/myinvitation/create
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{wToken}}
 
 { "GuestFullName": "Rate Test Guest", "GuestDocumentNumber": "RT100200", "DocumentType": "Passport" }
 
