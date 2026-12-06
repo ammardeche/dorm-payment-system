@@ -9,6 +9,7 @@ using DormPaymentSystem.API.DTOs.Response;
 using DormPaymentSystem.API.Middleware;
 using DormPaymentSystem.API.Queries;
 using DormPaymentSystem.Core.common;
+using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -39,6 +40,15 @@ namespace DormPaymentSystem.API.Controller
             return Ok(new Response<IEnumerable<PaymentResponse>>(
                 items.Select(p => new PaymentResponse(p)),
                 pagination));
+        }
+
+        // GET api/admin/payment/overdue-summary  -> { overdueStudents, overdueTotal }
+        // the literal route wins over "{id}", but we keep it ABOVE it to be clear
+        [HttpGet("overdue-summary")]
+        public async Task<IActionResult> GetOverdueSummary()
+        {
+            var summary = await _paymentService.GetOverdueSummaryAsync();
+            return Ok(new Response<OverdueSummaryResponse>(summary));
         }
 
         [HttpGet("{id}")]

@@ -158,6 +158,12 @@ namespace DormPaymentSystem.Core.Services
             return payments.Sum(p => p.Amount);
         }
 
+        // thin method on purpose: there is no business rule here, only the numbers from the repository
+        public async Task<OverdueSummaryResponse> GetOverdueSummaryAsync()
+        {
+            return await _paymentRepository.GetOverdueSummary();
+        }
+
         public async Task<bool> PaymentExistsAsync(int id)
         {
             return await _paymentRepository.PaymentExists(id);

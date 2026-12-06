@@ -150,6 +150,35 @@ namespace DormPaymentSystem.Data.Repositories
             .ToListAsync();
         }
 
+        // Dashboard card "Overdue": 2 numbers, calculated by the DATABASE (not by loading all rows).
+        // The global query filter already limits Payments to the current building.
+        public async Task<OverdueSummaryResponse> GetOverdueSummary()
+        {
+            // one base query, used twice: overdue, not deleted, student stays only
+            // (same rule as HasUnpaidPayment, so the card and the check-out rule agree)
+            var overdue = _context.Payments
+                .AsNoTracking()
+                .Where(p => p.Status == PaymentStatus.Overdue
+                         && !p.IsDeleted
+                         && p.Reservation.Type == ReservationType.StudentStay);
+
+            // SUM of an empty set is NULL in SQL. Casting to decimal? makes EF accept the NULL,
+            // and "?? 0m" turns it into 0 (no overdue = 0 zl, not an exception)
+            var total = await overdue.SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
+            // count DIFFERENT students: select the student id, Distinct, then Count
+            var students = await overdue
+                .Select(p => p.Reservation.StudentId)
+                .Distinct()
+                .CountAsync();
+
+            return new OverdueSummaryResponse
+            {
+                OverdueStudents = students,
+                OverdueTotal = total
+            };
+        }
+
         // we create this method why ? because if we use the getAllPayments we will receive 10 payment only with each request and we want to send reminder for all overdue payments for a specific reservation so we create this method to get all overdue payments for a specific reservation
         public async Task<List<Payment>> GetOverduePaymentsWithStudent(int reservationId)
         {
