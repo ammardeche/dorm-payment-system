@@ -281,6 +281,24 @@ namespace DormPaymentSystem.Core.Services
 
                 }).ToList();
         }
+
+        public async Task<PaymentsOverview> GetOverviewAsync()
+        {
+            var now = DateTime.UtcNow;
+            var start = new DateTime(now.Year, now.Month, 1);
+            var end = start.AddMonths(1);
+
+            var collected = await _paymentRepository.GetTotalCollected(start, end);
+            var overdue = await _paymentRepository.GetOverdueSummary();
+
+
+            return new PaymentsOverview
+            {
+                CollectedThisMonth = collected,
+                OverdueStudents = overdue.OverdueStudents,
+                OverdueTotal = overdue.OverdueTotal
+            };
+        }
     }
 
 
