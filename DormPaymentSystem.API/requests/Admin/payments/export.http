@@ -1,22 +1,34 @@
+# Files: CSV, Excel, PDF. Needs {{receptionistToken}} (setup/02-staff.http), building 1.
+# `>>!` saves the response next to this file (overwrites). Close the file in Excel/PDF viewer before sending again.
+# *.csv, *.xlsx and *.pdf are in .gitignore.
 
+### 1) CSV                                     # EXPECT 200, payments-export.csv
+GET {{baseUrl}}/api/admin/payment/export?startDate=2026-01-01&endDate=2027-01-01
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
 
-# GET {{baseUrl}}/api/admin/payment/export?startDate=2026-01-01&endDate=2027-01-01
-# Authorization: Bearer {{managerToken}}
-# X-Building-Id: 1
+>>! ./payments-export.csv
 
-# >>! ./payments-export.csv
+### 2) Excel                                   # EXPECT 200, payments-export.xlsx
+GET {{baseUrl}}/api/admin/payment/export-excel?startDate=2026-01-01&endDate=2027-01-01
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
 
-### Export Excel
-# GET {{baseUrl}}/api/admin/payment/export-excel?startDate=2026-01-01&endDate=2027-01-01
-# Authorization: Bearer {{managerToken}}
-# X-Building-Id: 1
+>>! ./payments-export.xlsx
 
-# >>! ./payments-export.xlsx
-
-@managerToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjhjMDhhNTFjLTc2ZjgtNDIzZS04YzgzLTliNzFiYzk2NzExOCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Im1hbmFnZXIuYUBkb3JtLmxvY2FsIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6Ik1hcmVrIE5vd2FrIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiTWFuYWdlciIsImV4cCI6MTg1NjYwNjYwOCwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.oN8OGf_Yn7tJCL1Ikic6SOwavZW1FDCeHLTAFWyDu5M
-
+### 3) PDF report for one month                # EXPECT 200, report-test.pdf
 GET {{baseUrl}}/api/admin/payment/report-pdf?year=2026&month=11
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{receptionistToken}}
 X-Building-Id: 1
 
 >>! ./report-test.pdf
+
+### 4) Bad dates                               # EXPECT 422
+GET {{baseUrl}}/api/admin/payment/export?startDate=2027-01-01&endDate=2026-01-01
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 5) Bad month                               # EXPECT 422
+GET {{baseUrl}}/api/admin/payment/report-pdf?year=2026&month=13
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
