@@ -9,5 +9,10 @@ namespace DormPaymentSystem.Core.Interfaces
 
         // real .xlsx file as bytes (styled header, number and date formats)
         Task<byte[]> ExportPaymentsExcelAsync(DateTime start, DateTime end);
+
+        // PDF
+
+        Task<byte[]> ExportMonthlyReportPdfAsync(int year, int month);
+
     }
 }
