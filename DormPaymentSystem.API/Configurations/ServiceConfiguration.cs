@@ -26,6 +26,7 @@ namespace DormPaymentSystem.API.Configurations
             // payment
             _service.AddScoped<IPaymentRepository, PaymentRepository>();
             _service.AddScoped<IPaymentService, PaymentService>();
+            _service.AddScoped<IPaymentExportService, PaymentExportService>();
             // student 
             _service.AddScoped<IStudentService, StudentService>();
             _service.AddScoped<IStudentRepository, StudentRepository>();

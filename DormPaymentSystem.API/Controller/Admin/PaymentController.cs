@@ -22,10 +22,12 @@ namespace DormPaymentSystem.API.Controller
     {
 
         private readonly IPaymentService _paymentService;
+        private readonly IPaymentExportService _exportService;
 
-        public PaymentController(IPaymentService paymentService)
+        public PaymentController(IPaymentService paymentService, IPaymentExportService exportService)
         {
             _paymentService = paymentService;
+            _exportService = exportService;
         }
 
         [HttpGet("get-all")]

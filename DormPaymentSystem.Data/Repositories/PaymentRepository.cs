@@ -214,5 +214,29 @@ namespace DormPaymentSystem.Data.Repositories
               .OrderBy(x => x.Month)
               .ToListAsync();
         }
+
+        public async Task<List<PaymentExportRow>> GetPaidForExport(DateTime start, DateTime end)
+        {
+            return await _context.Payments.Where(p =>
+                p.Status == PaymentStatus.Paid &&
+                p.PaymentDate >= start && p.PaymentDate < end &&
+                p.Reservation.Type == ReservationType.StudentStay &&
+                !p.IsDeleted
+            )
+            .OrderBy(p => p.PaymentDate)
+            .Select(
+                p => new PaymentExportRow
+                {
+                    StudentName = p.Reservation.Student.FirstName + " " + p.Reservation.Student.LastName,
+                    ReceiptNumber = p.ReceiptNumber,
+                    Amount = p.Amount,
+                    Method = p.Method,
+                    Month = p.PaymentMonth,
+                    Year = p.PaymentYear,
+                    PaymentDate = p.PaymentDate
+
+                }
+            ).ToListAsync();
+        }
     }
 }
