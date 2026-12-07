@@ -144,6 +144,12 @@ namespace DormPaymentSystem.API.Controller
                 fileName);
         }
 
+        [HttpGet("report-pdf")]
+        public async Task<IActionResult> ReportPdf([FromQuery] int year, [FromQuery] int month)
+        {
+            var bytes = await _exportService.ExportMonthlyReportPdfAsync(year, month);
+            return File(bytes, "application/pdf", $"payments-report-{year}-{month:00}.pdf");
+        }
 
     }
 
