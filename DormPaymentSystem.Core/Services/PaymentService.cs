@@ -170,10 +170,6 @@ namespace DormPaymentSystem.Core.Services
                 reservationId, month, year);
         }
 
-        public async Task RebuildPaymentsAsync(int reservationId)
-        {
-            await EnsureMonthlyPaymentsAsync(reservationId);
-        }
         public async Task EnsureMonthlyPaymentsAsync(int reservationId)
         {
             var reservation = await _reservationRepository.GetReservationById(reservationId);
