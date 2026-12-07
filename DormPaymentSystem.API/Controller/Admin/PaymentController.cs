@@ -120,6 +120,20 @@ namespace DormPaymentSystem.API.Controller
             // File(...) sends raw bytes, not JSON. No Response<> and no Ok() here.
             return File(bytes, "text/csv", fileName);
         }
+
+        [HttpGet("export-excel")]
+        public async Task<IActionResult> ExportExcel(
+    [FromQuery] DateTime startDate,
+    [FromQuery] DateTime endDate)
+        {
+            var bytes = await _paymentService.ExportPaymentsExcelAsync(startDate, endDate);
+            var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.xlsx";
+
+            return File(
+                bytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName);
+        }
     }
 
 }

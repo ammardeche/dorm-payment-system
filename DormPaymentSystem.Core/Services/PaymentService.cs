@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
+using ClosedXML.Excel;
 using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Enums;
 using DormPaymentSystem.Core.Interfaces;
@@ -328,6 +329,48 @@ namespace DormPaymentSystem.Core.Services
                 return "\"" + value.Replace("\"", "\"\"") + "\"";
 
             return value;
+        }
+
+        public async Task<byte[]> ExportPaymentsExcelAsync(DateTime start, DateTime end)
+        {
+            if (start >= end)
+                throw new AppValidationException("startDate must be before endDate.");
+
+            var rows = await _paymentRepository.GetPaidForExport(start, end);
+
+            using var workbook = new XLWorkbook();
+            var ws = workbook.Worksheets.Add("Payments");
+
+            var headers = new[] { "Student", "Receipt", "Amount", "Method", "Month", "Year", "Payment date" };
+            for (int i = 0; i < headers.Length; i++)
+                ws.Cell(1, i + 1).Value = headers[i];
+
+            var header = ws.Range(1, 1, 1, headers.Length);
+            header.Style.Font.Bold = true;
+            header.Style.Font.FontColor = XLColor.White;
+            header.Style.Fill.BackgroundColor = XLColor.FromHtml("#1F4E79");
+
+            var r = 2;
+            foreach (var row in rows)
+            {
+                ws.Cell(r, 1).Value = row.StudentName;
+                ws.Cell(r, 2).Value = row.ReceiptNumber;
+                ws.Cell(r, 3).Value = row.Amount;
+                ws.Cell(r, 4).Value = row.Method?.ToString() ?? "";
+                ws.Cell(r, 5).Value = row.Month;
+                ws.Cell(r, 6).Value = row.Year;
+                ws.Cell(r, 7).Value = row.PaymentDate;
+                r++;
+            }
+
+            ws.Column(3).Style.NumberFormat.Format = "#,##0.00";
+            ws.Column(7).Style.DateFormat.Format = "yyyy-mm-dd";
+            ws.Columns().AdjustToContents();
+            ws.SheetView.FreezeRows(1);
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            return stream.ToArray();
         }
     }
 
