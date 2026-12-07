@@ -22,10 +22,12 @@ namespace DormPaymentSystem.API.Controller
     {
 
         private readonly IPaymentService _paymentService;
+        private readonly IPaymentExportService _exportService;
 
-        public PaymentController(IPaymentService paymentService)
+        public PaymentController(IPaymentService paymentService, IPaymentExportService exportService)
         {
             _paymentService = paymentService;
+            _exportService = exportService;
         }
 
         [HttpGet("get-all")]
@@ -112,7 +114,7 @@ namespace DormPaymentSystem.API.Controller
          [FromQuery] DateTime endDate)
         {
             // the service returns the CSV as bytes (with BOM)
-            var bytes = await _paymentService.ExportPaymentsCsvAsync(startDate, endDate);
+            var bytes = await _exportService.ExportPaymentsCsvAsync(startDate, endDate);
 
             // the file name the browser shows when the user downloads it
             var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.csv";
@@ -126,7 +128,7 @@ namespace DormPaymentSystem.API.Controller
     [FromQuery] DateTime startDate,
     [FromQuery] DateTime endDate)
         {
-            var bytes = await _paymentService.ExportPaymentsExcelAsync(startDate, endDate);
+            var bytes = await _exportService.ExportPaymentsExcelAsync(startDate, endDate);
             var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.xlsx";
 
             return File(

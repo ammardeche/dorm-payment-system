@@ -46,8 +46,6 @@ namespace DormPaymentSystem.Core.Interfaces
         Task RebuildPaymentsAsync(int reservationId);
         Task SendOverdueRemindersAsync(int reservationId);
         Task EnsureMonthlyPaymentsAsync(int reservationId);
-        Task<byte[]> ExportPaymentsCsvAsync(DateTime start, DateTime end);
-        Task<byte[]> ExportPaymentsExcelAsync(DateTime start, DateTime end);
         Task<OverdueSummaryResponse> GetOverdueSummaryAsync();
     }
 }
