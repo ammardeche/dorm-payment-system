@@ -108,34 +108,18 @@ namespace DormPaymentSystem.API.Controller
             var result = await _paymentService.GetCollectedByMonthAsync(year);
             return Ok(new Response<IEnumerable<MonthlyTotalResponse>>(result.Select(t => new MonthlyTotalResponse(t))));
         }
-        [HttpGet("export")]
-        public async Task<IActionResult> ExportCsv(
-         [FromQuery] DateTime startDate,
-         [FromQuery] DateTime endDate)
+
+        [HttpGet("overview")]
+        public async Task<IActionResult> GetPaymentOverview()
         {
-            // the service returns the CSV as bytes (with BOM)
-            var bytes = await _exportService.ExportPaymentsCsvAsync(startDate, endDate);
+            var result = await _paymentService.GetOverviewAsync();
 
-            // the file name the browser shows when the user downloads it
-            var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.csv";
 
-            // File(...) sends raw bytes, not JSON. No Response<> and no Ok() here.
-            return File(bytes, "text/csv", fileName);
+            return Ok(new Response<PaymentsOverviewResponse>(new PaymentsOverviewResponse(result)));
+
         }
 
-        [HttpGet("export-excel")]
-        public async Task<IActionResult> ExportExcel(
-    [FromQuery] DateTime startDate,
-    [FromQuery] DateTime endDate)
-        {
-            var bytes = await _exportService.ExportPaymentsExcelAsync(startDate, endDate);
-            var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.xlsx";
 
-            return File(
-                bytes,
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                fileName);
-        }
     }
 
 }

@@ -1,13 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Cryptography.X509Certificates;
-using System.Threading.Tasks;
+
 using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Enums;
 using DormPaymentSystem.Core.Interfaces;
 using DormPaymentSystem.Core.Rules;
-using DormPaymentSystem.Data.Interfaces;
 using DormPaymentSystem.Data.Repositories;
 using static DormPaymentSystem.Core.Exceptions.AppException;
 
@@ -170,10 +165,6 @@ namespace DormPaymentSystem.Core.Services
                 reservationId, month, year);
         }
 
-        public async Task RebuildPaymentsAsync(int reservationId)
-        {
-            await EnsureMonthlyPaymentsAsync(reservationId);
-        }
         public async Task EnsureMonthlyPaymentsAsync(int reservationId)
         {
             var reservation = await _reservationRepository.GetReservationById(reservationId);
@@ -285,8 +276,24 @@ namespace DormPaymentSystem.Core.Services
 
                 }).ToList();
         }
+
+        public async Task<PaymentsOverview> GetOverviewAsync()
+        {
+            var now = DateTime.UtcNow;
+            var start = new DateTime(now.Year, now.Month, 1);
+            var end = start.AddMonths(1);
+
+            var collected = await _paymentRepository.GetTotalCollected(start, end);
+            var overdue = await _paymentRepository.GetOverdueSummary();
+
+
+            return new PaymentsOverview
+            {
+                CollectedThisMonth = collected,
+                OverdueStudents = overdue.OverdueStudents,
+                OverdueTotal = overdue.OverdueTotal
+            };
+        }
     }
-
-
 }
 

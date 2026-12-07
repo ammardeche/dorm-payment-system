@@ -43,9 +43,9 @@ namespace DormPaymentSystem.Core.Interfaces
         Task<bool> HasPaidForMonthAsync(int reservationId, int month, int year);
         Task<int> MarkOverduePaymentsAsync();
         Task<List<MonthlyTotal>> GetCollectedByMonthAsync(int year);
-        Task RebuildPaymentsAsync(int reservationId);
         Task SendOverdueRemindersAsync(int reservationId);
         Task EnsureMonthlyPaymentsAsync(int reservationId);
+        Task<PaymentsOverview> GetOverviewAsync();
         Task<OverdueSummaryResponse> GetOverdueSummaryAsync();
     }
 }
