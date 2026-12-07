@@ -1,0 +1,28 @@
+# Payments overview for the dashboard (3 numbers). Needs {{receptionistToken}} (setup/02-staff.http), building 1.
+#
+# SQL to compare with the result (Paid = 1, Overdue = 2):
+#   -- collectedThisMonth
+#   SELECT ISNULL(SUM(Amount), 0) FROM Payments
+#   WHERE Status = 1 AND IsDeleted = 0 AND BuildingId = 1
+#     AND PaymentDate >= DATEFROMPARTS(YEAR(GETUTCDATE()), MONTH(GETUTCDATE()), 1)
+#     AND PaymentDate <  DATEADD(MONTH, 1, DATEFROMPARTS(YEAR(GETUTCDATE()), MONTH(GETUTCDATE()), 1));
+#   -- overdueTotal and overdueStudents
+#   SELECT ISNULL(SUM(p.Amount), 0) AS OverdueTotal, COUNT(DISTINCT r.StudentId) AS OverdueStudents
+#   FROM Payments p JOIN Reservations r ON r.Id = p.ReservationId
+#   WHERE p.Status = 2 AND p.IsDeleted = 0 AND r.Type = 0 AND p.BuildingId = 1;
+
+### 1) Overview                                # EXPECT 200, 3 numbers equal to the SQL above
+
+@managerToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjhjMDhhNTFjLTc2ZjgtNDIzZS04YzgzLTliNzFiYzk2NzExOCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Im1hbmFnZXIuYUBkb3JtLmxvY2FsIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6Ik1hcmVrIE5vd2FrIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiTWFuYWdlciIsImV4cCI6MTg1NjYwNjYwOCwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.oN8OGf_Yn7tJCL1Ikic6SOwavZW1FDCeHLTAFWyDu5M
+
+GET {{baseUrl}}/api/admin/payment/overview
+Authorization: Bearer {{managerToken}}
+X-Building-Id: 1
+
+### 2) No token                                # EXPECT 401
+GET {{baseUrl}}/api/admin/payment/overview
+X-Building-Id: 1
+
+### 3) No building header                      # EXPECT 400 or 403 (RequireBuilding)
+GET {{baseUrl}}/api/admin/payment/overview
+Authorization: Bearer {{managerToken}}

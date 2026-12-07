@@ -106,6 +106,7 @@ namespace DormPaymentSystem.API.Controller
             var result = await _paymentService.GetCollectedByMonthAsync(year);
             return Ok(new Response<IEnumerable<MonthlyTotalResponse>>(result.Select(t => new MonthlyTotalResponse(t))));
         }
+
         [HttpGet("overview")]
         public async Task<IActionResult> GetPaymentOverview()
         {
