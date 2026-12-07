@@ -197,5 +197,22 @@ namespace DormPaymentSystem.Data.Repositories
                 )
             .SumAsync(p => (decimal?)p.Amount) ?? 0m;
         }
+
+        public async Task<List<MonthlyTotal>> GetCollectedByMonth(int year)
+        {
+            var start = new DateTime(year, 1, 1);
+            var end = new DateTime(year + 1, 1, 1);
+            return await _context.Payments
+            .Where(
+              p => p.Status == PaymentStatus.Paid &&
+              p.PaymentDate >= start &&
+              p.PaymentDate < end &&
+              !p.IsDeleted
+              )
+              .GroupBy(p => p.PaymentDate.Month)
+              .Select(g => new MonthlyTotal { Month = g.Key, Total = g.Sum(p => p.Amount) })
+              .OrderBy(x => x.Month)
+              .ToListAsync();
+        }
     }
 }

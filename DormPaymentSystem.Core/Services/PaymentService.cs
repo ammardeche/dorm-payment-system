@@ -151,7 +151,6 @@ namespace DormPaymentSystem.Core.Services
 
             return await _paymentRepository.GetTotalCollected(startDate, endDate);
 
-
         }
 
         // thin method on purpose: there is no business rule here, only the numbers from the repository
@@ -267,6 +266,24 @@ namespace DormPaymentSystem.Core.Services
 
 
 
+        }
+
+        public async Task<List<MonthlyTotal>> GetCollectedByMonthAsync(int year)
+        {
+            if (year < 2000 || year > 2100)
+            {
+                throw new AppValidationException("Year must be between 2000 and 2100.");
+            }
+
+            var rows = await _paymentRepository.GetCollectedByMonth(year);
+
+            return Enumerable.Range(1, 12).Select(
+                m => new MonthlyTotal
+                {
+                    Month = m,
+                    Total = rows.FirstOrDefault(r => r.Month == m)?.Total ?? 0m
+
+                }).ToList();
         }
     }
 

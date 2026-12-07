@@ -3,9 +3,8 @@
 
 
 ## GET TOTAL PAYMENTS
-GET {{baseUrl}}/api/admin//payment/total
+GET {{baseUrl}}/api/admin/payment/total?startDate=2028-12-01&endDate=2027-01-01
 Content-Type: application/json
 Authorization: Bearer {{rec1Token}}
 X-Building-Id: 1
-
 

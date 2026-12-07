@@ -4,6 +4,7 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using DormPaymentSystem.API.Controller.Admin;
+using DormPaymentSystem.API.DTOs;
 using DormPaymentSystem.API.DTOs.Request;
 using DormPaymentSystem.API.DTOs.Response;
 using DormPaymentSystem.API.Middleware;
@@ -99,16 +100,12 @@ namespace DormPaymentSystem.API.Controller
             return Ok(new Response<decimal>(total));
         }
 
-        [HttpPost("rebuild/{reservationId}")]
-        public async Task<IActionResult> RebuildPayments(int reservationId)
+        [HttpGet("collected-by-month")]
+        public async Task<IActionResult> GetCollectedByMonth([FromQuery] int year)
         {
-            await _paymentService.RebuildPaymentsAsync(reservationId);
-
-            return Ok(new Response<string>(
-                "Payments successfully rebuilt for reservation."
-            ));
+            var result = await _paymentService.GetCollectedByMonthAsync(year);
+            return Ok(new Response<IEnumerable<MonthlyTotalResponse>>(result.Select(t => new MonthlyTotalResponse(t))));
         }
-
     }
 
 }
