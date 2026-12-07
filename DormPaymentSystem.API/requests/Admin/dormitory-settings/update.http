@@ -1,0 +1,17 @@
+
+
+
+
+# UPDATE DORMITORY SETTINGS  
+PUT {{baseUrl}}/api/admin/dormitorysettings/update
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
+
+
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00
+}

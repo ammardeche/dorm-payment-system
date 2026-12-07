@@ -1,0 +1,21 @@
+
+
+
+# CREATE DORMITORY SETTINGS  
+POST {{baseUrl}}/api/admin/dormitorysettings/create
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
+
+
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00,
+  "effectiveFrom": "2026-07-01T00:00:00Z"
+}
+
+
+// update the second part dormitory settings 
+

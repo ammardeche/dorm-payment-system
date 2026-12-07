@@ -1,0 +1,11 @@
+GET {{baseUrl}}/api/admin/student/stats
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
+{
+  "firstName": "Sophia",
+  "lastName": "Martinez",
+  "email": "sophia.martinez@example.com",
+  "phoneNumber": "+1-555-827-1943",
+  "roomId": 12
+}

@@ -1,0 +1,19 @@
+# Overdue summary for the dashboard card. Needs {{receptionistToken}} (setup/02-staff.http), building 1.
+#
+# SQL to compare with the result:
+#   SELECT COUNT(DISTINCT r.StudentId) AS OverdueStudents, SUM(p.Amount) AS OverdueTotal
+#   FROM Payments p JOIN Reservations r ON r.Id = p.ReservationId
+#   WHERE p.Status = 2 AND p.IsDeleted = 0 AND r.Type = 0 AND p.BuildingId = 1;
+
+### 1) Overdue summary                         # EXPECT 200, same two numbers as the SQL above
+GET {{baseUrl}}/api/admin/payment/overdue-summary
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 2) No token                                # EXPECT 401
+GET {{baseUrl}}/api/admin/payment/overdue-summary
+X-Building-Id: 1
+
+### 3) No building header                      # EXPECT 400 or 403 (RequireBuilding)
+GET {{baseUrl}}/api/admin/payment/overdue-summary
+Authorization: Bearer {{receptionistToken}}
