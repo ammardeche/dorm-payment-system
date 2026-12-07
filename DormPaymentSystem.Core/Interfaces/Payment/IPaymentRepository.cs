@@ -33,6 +33,8 @@ namespace DormPaymentSystem.Data.Repositories
         Task<OverdueSummaryResponse> GetOverdueSummary();
         Task<decimal> GetTotalCollected(DateTime start, DateTime end);
         Task<List<MonthlyTotal>> GetCollectedByMonth(int year);
+
+        Task<List<PaymentExportRow>> GetPaidForExport(DateTime start, DateTime end);
         Task SaveChanges();
     }
 }
