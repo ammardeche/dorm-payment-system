@@ -1,13 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Cryptography.X509Certificates;
-using System.Threading.Tasks;
+
 using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Enums;
 using DormPaymentSystem.Core.Interfaces;
 using DormPaymentSystem.Core.Rules;
-using DormPaymentSystem.Data.Interfaces;
 using DormPaymentSystem.Data.Repositories;
 using static DormPaymentSystem.Core.Exceptions.AppException;
 
@@ -300,7 +295,5 @@ namespace DormPaymentSystem.Core.Services
             };
         }
     }
-
-
 }
 
