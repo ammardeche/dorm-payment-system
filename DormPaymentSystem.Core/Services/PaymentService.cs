@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Threading.Tasks;
 using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Enums;
@@ -284,6 +286,48 @@ namespace DormPaymentSystem.Core.Services
                     Total = rows.FirstOrDefault(r => r.Month == m)?.Total ?? 0m
 
                 }).ToList();
+        }
+
+        public async Task<byte[]> ExportPaymentsCsvAsync(DateTime start, DateTime end)
+        {
+            if (start >= end)
+            {
+                throw new AppValidationException("startDate must be before endDate.");
+            }
+
+            var rows = await _paymentRepository.GetPaidForExport(start, end);
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Student;Receipt;Amount;Method;Month;Year;PaymentDate");
+            foreach (var row in rows)
+            {
+                sb.AppendLine(string.Join(";",
+                 Escape(row.StudentName),
+                 Escape(row.ReceiptNumber),
+                   row.Amount.ToString("0.00", CultureInfo.InvariantCulture),
+                  row.Method?.ToString() ?? "",
+                    row.Month,
+                  row.Year,
+                  row.PaymentDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+            }
+
+            var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+            var bom = utf8.GetPreamble();
+            var body = utf8.GetBytes(sb.ToString());
+
+            return bom.Concat(body).ToArray();
+
+        }
+
+        private static string Escape(string? value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+
+            // a value with ; or " or a new line must be wrapped in "..."
+            if (value.Contains(';') || value.Contains('"') || value.Contains('\n'))
+                return "\"" + value.Replace("\"", "\"\"") + "\"";
+
+            return value;
         }
     }
 
