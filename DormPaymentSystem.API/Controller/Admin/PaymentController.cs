@@ -119,6 +119,31 @@ namespace DormPaymentSystem.API.Controller
 
         }
 
+        [HttpGet("export")]
+        public async Task<IActionResult> ExportCsv(
+    [FromQuery] DateTime startDate,
+    [FromQuery] DateTime endDate)
+        {
+            var bytes = await _exportService.ExportPaymentsCsvAsync(startDate, endDate);
+            var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.csv";
+
+            return File(bytes, "text/csv", fileName);
+        }
+
+        [HttpGet("export-excel")]
+        public async Task<IActionResult> ExportExcel(
+            [FromQuery] DateTime startDate,
+            [FromQuery] DateTime endDate)
+        {
+            var bytes = await _exportService.ExportPaymentsExcelAsync(startDate, endDate);
+            var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.xlsx";
+
+            return File(
+                bytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName);
+        }
+
 
     }
 
