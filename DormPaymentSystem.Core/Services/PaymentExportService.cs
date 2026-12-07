@@ -18,6 +18,8 @@ namespace DormPaymentSystem.Core.Services
             _paymentRepository = paymentRepository;
         }
 
+
+        // csv
         public async Task<byte[]> ExportPaymentsCsvAsync(DateTime start, DateTime end)
         {
             if (start >= end)
@@ -60,6 +62,9 @@ namespace DormPaymentSystem.Core.Services
             return value;
         }
 
+
+        // excel
+
         public async Task<byte[]> ExportPaymentsExcelAsync(DateTime start, DateTime end)
         {
             if (start >= end)
@@ -85,11 +90,25 @@ namespace DormPaymentSystem.Core.Services
                 ws.Cell(r, 1).Value = row.StudentName;
                 ws.Cell(r, 2).Value = row.ReceiptNumber;
                 ws.Cell(r, 3).Value = row.Amount;
+                ws.Cell(r, 3).Style.NumberFormat.Format = "#,##0.00";
                 ws.Cell(r, 4).Value = row.Method?.ToString() ?? "";
                 ws.Cell(r, 5).Value = row.Month;
                 ws.Cell(r, 6).Value = row.Year;
                 ws.Cell(r, 7).Value = row.PaymentDate;
+                ws.Cell(r, 7).Style.DateFormat.Format = "yyyy-mm-dd";
                 r++;
+            }
+            if (rows.Count > 0)   // a table needs at least one data row
+            {
+                var table = ws.Range(1, 1, r - 1, headers.Length).CreateTable("Payments");
+                table.Theme = XLTableTheme.TableStyleMedium2;   // blue header + striped rows
+                table.ShowRowStripes = true;
+
+                // total row at the bottom
+                table.ShowTotalsRow = true;
+                table.Field("Student").TotalsRowLabel = "Total";
+                table.Field("Amount").TotalsRowFunction = XLTotalsRowFunction.Sum;
+                ws.Cell(r, 3).Style.NumberFormat.Format = "#,##0.00";
             }
 
             ws.Column(3).Style.NumberFormat.Format = "#,##0.00";
