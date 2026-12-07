@@ -1,0 +1,11 @@
+# Collected per month for one year (12 items, empty months are 0). Needs {{receptionistToken}} (setup/02-staff.http), building 1.
+
+### 1) Valid year                              # EXPECT 200, 12 items (Month 1..12)
+GET {{baseUrl}}/api/admin/payment/collected-by-month?year=2026
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 2) Year out of range                       # EXPECT 422
+GET {{baseUrl}}/api/admin/payment/collected-by-month?year=1800
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1

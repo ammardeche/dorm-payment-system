@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using DormPaymentSystem.API.BackgroundServices;
 using DormPaymentSystem.API.Infrastructure;
 using DormPaymentSystem.Core.Entities;
