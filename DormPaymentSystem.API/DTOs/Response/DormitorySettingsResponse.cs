@@ -9,6 +9,7 @@ namespace DormPaymentSystem.API.DTOs.Response
         public decimal StudentDoubleRate { get; set; }
         public decimal StudentSingleRate { get; set; }
         public decimal InvitationRatePerNight { get; set; }
+        public int ReminderIntervalDays { get; set; }
 
         public DateTime EffectiveFrom { get; set; }
 
@@ -20,6 +21,7 @@ namespace DormPaymentSystem.API.DTOs.Response
             StudentDoubleRate = settings.StudentDoubleRate;
             StudentSingleRate = settings.StudentSingleRate;
             InvitationRatePerNight = settings.InvitationRatePerNight;
+            ReminderIntervalDays = settings.ReminderIntervalDays;
             EffectiveFrom = settings.EffectiveFrom;
         }
     }

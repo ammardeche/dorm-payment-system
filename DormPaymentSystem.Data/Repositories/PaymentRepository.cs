@@ -1,3 +1,4 @@
+using DormPaymentSystem.Core.common;
 using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Enums;
 using DormPaymentSystem.Data.Data;
@@ -49,7 +50,7 @@ namespace DormPaymentSystem.Data.Repositories
                 query = query.Where(p => p.ReceivedById == receivedById);
 
             if (dueToday.HasValue && dueToday.Value)
-                query = query.Where(p => p.DueDate.Date == DateTime.UtcNow.Date);
+                query = query.Where(p => p.DueDate.Date == DormTime.Today);
 
             var totalCount = await query.CountAsync();
 

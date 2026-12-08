@@ -11,6 +11,9 @@ namespace DormPaymentSystem.Core.Entities
 
         public decimal InvitationRatePerNight { get; set; }
 
+        // how many days to wait before sending the next overdue reminder (the reception can change it)
+        public int ReminderIntervalDays { get; set; } = 7;
+
         // track when this pricing became active
         public DateTime EffectiveFrom { get; set; } = DateTime.UtcNow;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
