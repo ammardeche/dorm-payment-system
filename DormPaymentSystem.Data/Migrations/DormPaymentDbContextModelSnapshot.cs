@@ -326,7 +326,9 @@ namespace DormPaymentSystem.Data.Migrations
 
                     b.HasIndex("ReceivedById");
 
-                    b.HasIndex("ReservationId");
+                    b.HasIndex("ReservationId", "PaymentMonth", "PaymentYear")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0 ");
 
                     b.ToTable("Payments");
                 });

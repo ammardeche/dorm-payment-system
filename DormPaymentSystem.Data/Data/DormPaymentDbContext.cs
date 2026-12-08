@@ -13,9 +13,7 @@ namespace DormPaymentSystem.Data.Data
         public DormPaymentDbContext(
             DbContextOptions<DormPaymentDbContext> options,
              ICurrentBuilding currentBuilding
-
-        ) : base(options)
-
+             ) : base(options)
         {
             _currentBuilding = currentBuilding;
         }
@@ -180,6 +178,13 @@ namespace DormPaymentSystem.Data.Data
             modelBuilder.Entity<Payment>()
                 .Property(p => p.Amount)
                 .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Payment>(payment =>
+            {
+                payment.HasIndex(p => new { p.ReservationId, p.PaymentMonth, p.PaymentYear })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0 ");
+            });
 
             // ─────────────────────────────────────────
             // INVITATION
