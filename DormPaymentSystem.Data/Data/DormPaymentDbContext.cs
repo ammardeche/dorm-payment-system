@@ -27,6 +27,7 @@ namespace DormPaymentSystem.Data.Data
         public DbSet<DormitorySettings> DormitorySettings { get; set; }
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<Building> Buildings { get; set; }
+        public DbSet<ProblemReport> ProblemReports { get; set; }
 
         public DbSet<BuildingMembership> BuildingMemberships { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -265,7 +266,45 @@ namespace DormPaymentSystem.Data.Data
               .Property(d => d.ReminderIntervalDays)
               .HasDefaultValue(7);
 
-            // guests
+            // ─────────────────────────────────────────
+            // PROBLEM REPORT
+            // ─────────────────────────────────────────
+
+            modelBuilder.Entity<ProblemReport>()
+                .HasOne(r => r.Building)
+                .WithMany()
+                .HasForeignKey(r => r.BuildingId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Restrict: we cannot delete a student who still has reports
+            modelBuilder.Entity<ProblemReport>()
+                .HasOne(r => r.Student)
+                .WithMany()
+                .HasForeignKey(r => r.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // only this building's reports, and not the soft-deleted ones
+            modelBuilder.Entity<ProblemReport>().HasQueryFilter(r =>
+                !r.IsDeleted &&
+                (_currentBuilding.BuildingId == null || r.BuildingId == _currentBuilding.BuildingId));
+
+            // the staff list is filtered by status, so an index helps
+            modelBuilder.Entity<ProblemReport>()
+                .HasIndex(r => r.Status);
+
+            // store the status as text ("Open") in SQL; easier to read in the database
+            modelBuilder.Entity<ProblemReport>()
+                .Property(r => r.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+            modelBuilder.Entity<ProblemReport>()
+                .Property(r => r.Title)
+                .HasMaxLength(150);
+
+            modelBuilder.Entity<ProblemReport>()
+                .Property(r => r.Description)
+                .HasMaxLength(2000);
 
         }
 
