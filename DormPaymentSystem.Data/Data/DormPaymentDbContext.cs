@@ -260,6 +260,11 @@ namespace DormPaymentSystem.Data.Data
               .Property(d => d.InvitationRatePerNight)
               .HasPrecision(18, 2);
 
+            // existing settings rows get 7 when the column is added (not 0)
+            modelBuilder.Entity<DormitorySettings>()
+              .Property(d => d.ReminderIntervalDays)
+              .HasDefaultValue(7);
+
             // guests
 
         }

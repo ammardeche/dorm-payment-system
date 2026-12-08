@@ -1,17 +1,86 @@
+# Update dormitory settings. Needs {{adminToken}} (setup/01-login-admin.http).
+# reminderIntervalDays = days between two overdue reminders (1..30, 7 if you do not send it).
 
-
-
-
-# UPDATE DORMITORY SETTINGS  
+### 1) Update with a 14-day reminder interval     # EXPECT 200, reminderIntervalDays = 14
 PUT {{baseUrl}}/api/admin/dormitorysettings/update
 Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 X-Building-Id: {{buildingId}}
 
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 14
+}
+
+### 2) Back to the default (7 days)               # EXPECT 200, reminderIntervalDays = 7
+PUT {{baseUrl}}/api/admin/dormitorysettings/update
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
 
 {
   "guestRatePerNight": 25.00,
   "studentDoubleRate": 650.00,
   "studentSingleRate": 1000.00,
-  "invitationRatePerNight": 25.00
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 7
 }
+
+### 3) Interval 0 is not allowed                  # EXPECT 400 (Range 1..30)
+PUT {{baseUrl}}/api/admin/dormitorysettings/update
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
+
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 0
+}
+
+### 4) Interval 31 is not allowed                 # EXPECT 400 (Range 1..30)
+PUT {{baseUrl}}/api/admin/dormitorysettings/update
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
+
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 31
+}
+
+
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@dorm.com", "password": "Admin@123" }
+
+
+
+
+### Update settings with a 14-day reminder interval
+
+###
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjgwNzMyNGI0LTNkYTUtNDlhYy05NTBmLTZmYjNlNzdjYjk0ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImFkbWluQGRvcm0uY29tIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6IkFkbWluIFVzZXIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTg1NjY5MTcyNiwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.PiDmd8PBjNViLM7H3apkGnNRJJ_G9lNPuGMR1g73d8U
+PUT {{baseUrl}}/api/admin/dormitorysettings/update
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
+
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 14
+}
+
+

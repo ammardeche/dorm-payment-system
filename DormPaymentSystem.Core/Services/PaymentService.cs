@@ -1,4 +1,5 @@
 
+using DormPaymentSystem.Core.common;
 using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Enums;
 using DormPaymentSystem.Core.Interfaces;
@@ -85,14 +86,15 @@ namespace DormPaymentSystem.Core.Services
             if (payment.Status == PaymentStatus.Paid)
                 throw new AppConflictException("Payment is already paid.");
 
-            // calculate days late
+            // calculate days late: whole days between the due DAY and today (Warsaw time)
             var daysLate = (int)Math.Max(
-                0, (DateTime.UtcNow - payment.DueDate).TotalDays);
+                0, (DormTime.Today - payment.DueDate.Date).TotalDays);
 
             payment.Status = PaymentStatus.Paid;
             payment.Method = method;
             payment.ReceivedById = receivedByUserId;
-            payment.PaymentDate = DateTime.UtcNow;
+            // PaymentDate decides in which month the money is counted (reports), so Warsaw time
+            payment.PaymentDate = DormTime.Now;
             payment.DaysLate = daysLate;
             payment.UpdatedAt = DateTime.UtcNow;
 
@@ -181,7 +183,8 @@ namespace DormPaymentSystem.Core.Services
             if (settings == null) return;
 
             var start = new DateTime(reservation.CheckIn.Year, reservation.CheckIn.Month, 1);
-            var now = DateTime.UtcNow;
+            // "current month" is the Warsaw month, not the UTC month
+            var now = DormTime.Now;
             var end = new DateTime(now.Year, now.Month, 1);
 
             for (var date = start; date <= end; date = date.AddMonths(1))
@@ -210,8 +213,8 @@ namespace DormPaymentSystem.Core.Services
         {
 
 
-            // set the today value 
-            var today = DateTime.UtcNow.Date;
+            // set the today value (Warsaw day: a payment is late only after its due DAY is over there)
+            var today = DormTime.Today;
             // pass the today value to the overdue method to get the overdue payment
             var overduePayments = await _paymentRepository.GetOverduePayments(today);
             // set for each payment a status and daysleft
@@ -232,10 +235,15 @@ namespace DormPaymentSystem.Core.Services
         {
             var payments = await _paymentRepository.GetOverduePaymentsWithStudent(reservationId);
 
-            var today = DateTime.UtcNow.Date;
+            var today = DormTime.Today;
+
+            // days between two reminders comes from the settings (the reception can change it); 7 if no settings
+            var settings = await _settingsRepository.GetCurrentSettings();
+            var intervalDays = settings?.ReminderIntervalDays ?? 7;
+
             foreach (var payment in payments)
             {
-                if (!PaymentRules.ShouldSendReminder(payment.LastReminderSentAt, today, 7))
+                if (!PaymentRules.ShouldSendReminder(payment.LastReminderSentAt, today, intervalDays))
                     continue;
 
                 var student = payment.Reservation.Student;
@@ -279,7 +287,8 @@ namespace DormPaymentSystem.Core.Services
 
         public async Task<PaymentsOverview> GetOverviewAsync()
         {
-            var now = DateTime.UtcNow;
+            // "this month" for the dashboard is the Warsaw month
+            var now = DormTime.Now;
             var start = new DateTime(now.Year, now.Month, 1);
             var end = start.AddMonths(1);
 

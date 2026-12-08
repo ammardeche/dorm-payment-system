@@ -30,7 +30,8 @@ namespace DormPaymentSystem.Core.Services
             decimal guestRatePerNight,
             decimal studentDoubleRate,
             decimal studentSingleRate,
-            decimal invitationRatePerNight
+            decimal invitationRatePerNight,
+            int reminderIntervalDays
             )
         {
             var settings = new DormitorySettings
@@ -39,6 +40,7 @@ namespace DormPaymentSystem.Core.Services
                 StudentDoubleRate = studentDoubleRate,
                 StudentSingleRate = studentSingleRate,
                 InvitationRatePerNight = invitationRatePerNight,
+                ReminderIntervalDays = reminderIntervalDays,
                 EffectiveFrom = DateTime.UtcNow
             };
 
@@ -49,7 +51,8 @@ namespace DormPaymentSystem.Core.Services
             decimal guestRatePerNight,
             decimal studentDoubleRate,
             decimal studentSingleRate,
-            decimal invitationRatePerNight)
+            decimal invitationRatePerNight,
+            int reminderIntervalDays)
         {
             var settings =
                 await _repository.GetCurrentSettings();
@@ -62,6 +65,7 @@ namespace DormPaymentSystem.Core.Services
             settings.StudentDoubleRate = studentDoubleRate;
             settings.StudentSingleRate = studentSingleRate;
             settings.InvitationRatePerNight = invitationRatePerNight;
+            settings.ReminderIntervalDays = reminderIntervalDays;
 
             settings.UpdatedAt = DateTime.UtcNow;
 

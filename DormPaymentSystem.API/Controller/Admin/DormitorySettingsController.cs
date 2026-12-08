@@ -36,8 +36,8 @@ namespace DormPaymentSystem.API.Controller.Admin
                     req.GuestRatePerNight,
                     req.StudentDoubleRate,
                     req.StudentSingleRate,
-                    req.InvitationRatePerNight
-
+                    req.InvitationRatePerNight,
+                    req.ReminderIntervalDays
                     );
 
             return Ok(
@@ -54,7 +54,8 @@ namespace DormPaymentSystem.API.Controller.Admin
                     req.GuestRatePerNight,
                     req.StudentDoubleRate,
                     req.StudentSingleRate,
-                    req.InvitationRatePerNight
+                    req.InvitationRatePerNight,
+                    req.ReminderIntervalDays
                     );
 
             return Ok(
