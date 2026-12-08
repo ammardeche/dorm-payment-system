@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Security.Claims;
-using System.Threading.Tasks;
 using DormPaymentSystem.API.Controller.Admin;
 using DormPaymentSystem.API.DTOs;
 using DormPaymentSystem.API.DTOs.Request;
@@ -119,6 +115,37 @@ namespace DormPaymentSystem.API.Controller
 
         }
 
+        [HttpGet("export")]
+        public async Task<IActionResult> ExportCsv(
+    [FromQuery] DateTime startDate,
+    [FromQuery] DateTime endDate)
+        {
+            var bytes = await _exportService.ExportPaymentsCsvAsync(startDate, endDate);
+            var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.csv";
+
+            return File(bytes, "text/csv", fileName);
+        }
+
+        [HttpGet("export-excel")]
+        public async Task<IActionResult> ExportExcel(
+            [FromQuery] DateTime startDate,
+            [FromQuery] DateTime endDate)
+        {
+            var bytes = await _exportService.ExportPaymentsExcelAsync(startDate, endDate);
+            var fileName = $"payments-{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}.xlsx";
+
+            return File(
+                bytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName);
+        }
+
+        [HttpGet("report-pdf")]
+        public async Task<IActionResult> ReportPdf([FromQuery] int year, [FromQuery] int month)
+        {
+            var bytes = await _exportService.ExportMonthlyReportPdfAsync(year, month);
+            return File(bytes, "application/pdf", $"payments-report-{year}-{month:00}.pdf");
+        }
 
     }
 

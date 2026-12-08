@@ -1,5 +1,3 @@
-using System;
-
 namespace DormPaymentSystem.Core.Entities
 {
     // two numbers for the dashboard card "Overdue": how many students, how much money
