@@ -1,17 +1,58 @@
+# Update dormitory settings. Needs {{adminToken}} (setup/01-login-admin.http).
+# reminderIntervalDays = days between two overdue reminders (1..30, 7 if you do not send it).
 
-
-
-
-# UPDATE DORMITORY SETTINGS  
+### 1) Update with a 14-day reminder interval     # EXPECT 200, reminderIntervalDays = 14
 PUT {{baseUrl}}/api/admin/dormitorysettings/update
 Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 X-Building-Id: {{buildingId}}
 
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 14
+}
+
+### 2) Back to the default (7 days)               # EXPECT 200, reminderIntervalDays = 7
+PUT {{baseUrl}}/api/admin/dormitorysettings/update
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
 
 {
   "guestRatePerNight": 25.00,
   "studentDoubleRate": 650.00,
   "studentSingleRate": 1000.00,
-  "invitationRatePerNight": 25.00
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 7
+}
+
+### 3) Interval 0 is not allowed                  # EXPECT 400 (Range 1..30)
+PUT {{baseUrl}}/api/admin/dormitorysettings/update
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
+
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 0
+}
+
+### 4) Interval 31 is not allowed                 # EXPECT 400 (Range 1..30)
+PUT {{baseUrl}}/api/admin/dormitorysettings/update
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: {{buildingId}}
+
+{
+  "guestRatePerNight": 25.00,
+  "studentDoubleRate": 650.00,
+  "studentSingleRate": 1000.00,
+  "invitationRatePerNight": 25.00,
+  "reminderIntervalDays": 31
 }
