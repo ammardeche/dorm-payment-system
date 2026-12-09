@@ -57,6 +57,7 @@ namespace DormPaymentSystem.API.Controller.App
         {
             var studentId = GetCurrentStudentId();
 
+            // i know the using keyword will call the IDispose() later to release the resources
             await using var stream = image.OpenReadStream();
             var report = await _service.UploadImageAsync(id, studentId, stream, image.FileName, image.Length);
 

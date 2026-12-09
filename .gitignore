@@ -488,3 +488,6 @@ DormPaymentSystem.API/requests/.httpyac.json
 # generated test exports (httpyac saves them next to the .http files)
 *.csv
 *.xlsx
+
+# 
+DormPaymentSystem.API/uploads/

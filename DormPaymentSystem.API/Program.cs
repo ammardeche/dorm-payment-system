@@ -65,6 +65,7 @@ if (app.Environment.IsDevelopment())
 }
 // serve the files at /uploads
 
+// idont understand what that do
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(uploadsRoot),

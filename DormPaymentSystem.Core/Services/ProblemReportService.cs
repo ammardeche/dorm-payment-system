@@ -152,15 +152,17 @@ namespace DormPaymentSystem.Core.Services
 
             if (length > MaxImageBytes)
                 throw new AppValidationException("the image must be at most 5 MB");
-            // * 
+            // what does mean the extension here u mearn (.jpg .png )
+            // so the Path.GetExtension will get the .png .jpg 
             var extension = Path.GetExtension(fileName ?? "").ToLowerInvariant();
+            
             if (!AllowedExtensions.Contains(extension))
                 throw new AppValidationException("Only .jpg , .jpeg and .png images are allowed");
 
             // the extensions is only a name we also read the first bytes (signature)
 
             // to be sure it is really an image (.exe renamed to jpg fails here)
-            if (HasImageSignature(content, extension))
+            if (!HasImageSignature(content, extension))
                 throw new AppValidationException("the file is not a real image.");
 
             // the report must exist and belong to this student 
@@ -171,7 +173,8 @@ namespace DormPaymentSystem.Core.Services
                 throw new AppConflictException("this report is resolved . Please Open a new report");
 
             // Save the new file first 
-
+            
+            // here i need u to clirify for me what does this really mean old path then pass new path 
             var oldPath = report.ImagePath;
             var newPath = await _imageStorage.SaveAsync(content, extension, "reports");
 
