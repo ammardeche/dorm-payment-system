@@ -42,7 +42,9 @@ namespace DormPaymentSystem.Core.Interfaces
         );
 
         // mobile app registers FCM token after login
-        Task UpdateFcmTokenAsync(string userId, string fcmToken);
+        Task ForgotPasswordAsync(string login);
+        Task ResetPasswordAsync(string login, string token, string newPassword);
+
     }
 
 

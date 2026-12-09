@@ -5,6 +5,7 @@ using DormPaymentSystem.Core.common;
 using DormPaymentSystem.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static DormPaymentSystem.API.DTOs.Request.ForgotPasswordRequest;
 
 namespace DormPaymentSystem.API.Controllers
 {
@@ -97,15 +98,22 @@ namespace DormPaymentSystem.API.Controllers
             return Ok(new Response<string>("Password changed successfully."));
         }
 
-        // student registers FCM token after login — mobile app calls this
-        [HttpPost("fcm-token")]
-        [Authorize(Roles = "Student")]
-        public async Task<IActionResult> UpdateFcmToken(
-            [FromBody] UpdateFcmTokenRequest req)
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest req)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-            await _authService.UpdateFcmTokenAsync(userId, req.FcmToken);
-            return Ok(new Response<string>("Device token updated."));
+            await _authService.ForgotPasswordAsync(req.Login);
+
+            // the SAME answer always, so nobody can learn which accounts exist
+            return Ok(new Response<string>("If the account exists, a reset code was sent to its email."));
+        }
+
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest req)
+        {
+            await _authService.ResetPasswordAsync(req.Login, req.Token, req.NewPassword);
+            return Ok(new Response<string>("Password was reset. You can log in now."));
         }
     }
 

@@ -73,6 +73,12 @@ namespace DormPaymentSystem.API.Configurations
             _service.AddScoped<IProblemReportRepository, ProblemReportRepository>();
             _service.AddScoped<IProblemReportService, ProblemReportService>();
 
+            // now
+            _service.AddSingleton<IEmailSender, ConsoleEmailSender>();
+          
+            // later
+            // _service.AddSingleton<IEmailSender, SmtpEmailSender>();
+
             return _service;
         }
     }
