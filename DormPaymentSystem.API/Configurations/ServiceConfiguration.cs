@@ -71,6 +71,7 @@ namespace DormPaymentSystem.API.Configurations
 
             // Problem reports
             _service.AddScoped<IProblemReportRepository, ProblemReportRepository>();
+            _service.AddScoped<IProblemReportService, ProblemReportService>();
 
             return _service;
         }

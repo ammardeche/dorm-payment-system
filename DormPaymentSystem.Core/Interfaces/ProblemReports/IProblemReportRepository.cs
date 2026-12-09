@@ -26,5 +26,7 @@ namespace DormPaymentSystem.Core.Interfaces.ProblemReports
 
         Task<ProblemReport> Update(ProblemReport report);
 
+        // true if this student already has an UNFINISHED report with the same title
+        Task<bool> ExistsOpenDuplicate(int studentId, string title);
     }
 }

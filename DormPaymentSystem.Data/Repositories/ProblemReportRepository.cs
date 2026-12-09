@@ -78,5 +78,13 @@ namespace DormPaymentSystem.Data.Repositories
             await _context.SaveChangesAsync();
             return report;
         }
+
+        public async Task<bool> ExistsOpenDuplicate(int studentId, string title)
+        {
+            return await _context.ProblemReports
+                .AnyAsync(r => r.StudentId == studentId
+                            && r.Title == title
+                            && r.Status != ReportStatus.Resolved);
+        }
     }
 }
