@@ -1,5 +1,6 @@
 using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Enums;
+using DormPaymentSystem.Core.Interfaces;
 using DormPaymentSystem.Core.Interfaces.ProblemReports;
 using DormPaymentSystem.Data.Interfaces;
 using static DormPaymentSystem.Core.Exceptions.AppException;
@@ -10,6 +11,9 @@ namespace DormPaymentSystem.Core.Services
     {
         // limits are the same as in the DbContext (HasMaxLength)
         private const int MaxTitleLength = 150;
+        private const long MaxImageBytes = 5 * 1024 * 1024;
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png" };
+
         private const int MaxDescriptionLength = 2000;
         private const int MaxPageSize = 50;
 
@@ -24,13 +28,17 @@ namespace DormPaymentSystem.Core.Services
 
         private readonly IProblemReportRepository _problemRepository;
         private readonly IStudentRepository _studentRepository;
+        private readonly IImageStorage _imageStorage;
+
         public ProblemReportService(
-            IProblemReportRepository problemReportRepository,
-            IStudentRepository studentRepository
+             IImageStorage imageStorage,
+        IProblemReportRepository problemReportRepository,
+        IStudentRepository studentRepository
             )
         {
             _problemRepository = problemReportRepository;
             _studentRepository = studentRepository;
+            _imageStorage = imageStorage;
         }
 
         public async Task<ProblemReport> CreateAsync(
@@ -132,8 +140,75 @@ namespace DormPaymentSystem.Core.Services
 
             return await _problemRepository.Update(report);
         }
+
+        public async Task<ProblemReport> UploadImageAsync(int reportId, int studentId, Stream content, string fileName, long length)
+        {
+
+            //  file checks first , they are cheap and need database 
+
+            if (length <= 0)
+                throw new AppValidationException("the image file is empty");
+
+
+            if (length > MaxImageBytes)
+                throw new AppValidationException("the image must be at most 5 MB");
+            // * 
+            var extension = Path.GetExtension(fileName ?? "").ToLowerInvariant();
+            if (!AllowedExtensions.Contains(extension))
+                throw new AppValidationException("Only .jpg , .jpeg and .png images are allowed");
+
+            // the extensions is only a name we also read the first bytes (signature)
+
+            // to be sure it is really an image (.exe renamed to jpg fails here)
+            if (HasImageSignature(content, extension))
+                throw new AppValidationException("the file is not a real image.");
+
+            // the report must exist and belong to this student 
+
+            var report = await GetByIdAsync(reportId, studentId);
+
+            if (report.Status == ReportStatus.Resolved)
+                throw new AppConflictException("this report is resolved . Please Open a new report");
+
+            // Save the new file first 
+
+            var oldPath = report.ImagePath;
+            var newPath = await _imageStorage.SaveAsync(content, extension, "reports");
+
+            try
+            {
+                report.ImagePath = newPath;
+                report.UpdatedAt = DateTime.UtcNow;
+                await _problemRepository.Update(report);
+            }
+            catch
+            {
+                // The database failed, so the new file is useless. Remove it. The old image is untouched.
+                _imageStorage.Delete(newPath);
+                throw;
+            }
+            // 5) Only now, when the database is safe, remove the old file.
+            if (oldPath != null)
+                _imageStorage.Delete(oldPath);
+
+            return report;
+        }
+
+        private static bool HasImageSignature(Stream content, string extension)
+        {
+            var header = new byte[8];
+            var read = content.Read(header, 0, header.Length);
+            content.Position = 0; // go back to the start, so the whole file is saved later
+
+            if (extension == ".png")
+                return read >= 8
+                    && header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47
+                    && header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A;
+
+            return read >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+        }
     }
-} 
+}
 
 
 

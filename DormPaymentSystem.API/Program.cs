@@ -8,6 +8,7 @@ using DormPaymentSystem.Data.Data;
 using DormPaymentSystem.Data.Seeders;
 using Hangfire;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.FileProviders;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +39,10 @@ builder.Services.AddCors(options =>
             .AllowCredentials(); // only if using cookies/auth
     });
 });
+
+var uploadsRoot = Path.Combine(builder.Environment.ContentRootPath, "uploads");
+Directory.CreateDirectory(uploadsRoot);
+builder.Services.AddSingleton<IImageStorage>(new LocalImageStorage(uploadsRoot));
 var app = builder.Build();
 
 
@@ -58,6 +63,13 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+// serve the files at /uploads
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsRoot),
+    RequestPath = "/uploads"
+});
 
 // Middleware pipeline (ORDER MATTERS ⚠️)
 app.UseMiddleware<ExceptionHandlerMiddleware>();

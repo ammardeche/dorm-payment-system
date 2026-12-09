@@ -30,5 +30,7 @@ namespace DormPaymentSystem.Core.Interfaces.ProblemReports
 
         // the service checks the allowed moves, then calls the repository Update
         Task<ProblemReport> ChangeStatusAsync(int id, ReportStatus newStatus);
+        Task<ProblemReport> UploadImageAsync(int reportId, int studentId, Stream content, string fileName, long length);
+
     }
 }

@@ -50,5 +50,17 @@ namespace DormPaymentSystem.API.Controller.App
             var report = await _service.GetByIdAsync(id, GetCurrentStudentId());
             return Ok(new Response<ProblemReportResponse>(new ProblemReportResponse(report)));
         }
+        // POST api/app/MyProblemReport/5/image   (multipart/form-data, the file field is named "image")
+        [HttpPost("{id:int}/image")]
+        [RequestSizeLimit(6 * 1024 * 1024)] // hard limit for the whole request: bigger -> 413
+        public async Task<IActionResult> UploadImage(int id, IFormFile image)
+        {
+            var studentId = GetCurrentStudentId();
+
+            await using var stream = image.OpenReadStream();
+            var report = await _service.UploadImageAsync(id, studentId, stream, image.FileName, image.Length);
+
+            return Ok(new Response<ProblemReportResponse>(new ProblemReportResponse(report)));
+        }
     }
 }
