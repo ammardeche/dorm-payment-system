@@ -3,6 +3,7 @@ using DormPaymentSystem.API.Infrastructure;
 using DormPaymentSystem.Core.Entities;
 using DormPaymentSystem.Core.Interfaces;
 using DormPaymentSystem.Core.Interfaces.Building;
+using DormPaymentSystem.Core.Interfaces.ProblemReports;
 using DormPaymentSystem.Core.Jobs;
 using DormPaymentSystem.Core.Services;
 using DormPaymentSystem.Data;
@@ -67,6 +68,10 @@ namespace DormPaymentSystem.API.Configurations
             _service.AddScoped<PaymentJob>();
             // Payment Background Service 
             _service.AddHostedService<PaymentBackgroundService>();
+
+            // Problem reports
+            _service.AddScoped<IProblemReportRepository, ProblemReportRepository>();
+            _service.AddScoped<IProblemReportService, ProblemReportService>();
 
             return _service;
         }

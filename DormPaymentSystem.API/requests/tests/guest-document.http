@@ -1,86 +1,194 @@
-# GUEST DOCUMENT TEST
-# Needs: setup 01 to 04 done (adminToken, managerToken, annaToken, bobToken).
-# Admin calls use {{managerToken}} on purpose: it also tests the Manager role.
-# Clean SQL before a new run:
-#   DELETE FROM Invitations; DELETE FROM Guests;
-#   DBCC CHECKIDENT ('Invitations', RESEED, 0); DBCC CHECKIDENT ('Guests', RESEED, 0);
+# Problem reports: student side + staff side.
+# Needs: {{annaToken}}, {{bobToken}} (setup/04-login-students.http)
+#        {{receptionistToken}}       (setup/02-staff.http), building 1.
+# Status numbers: Open = 0, InProgress = 1, Resolved = 2.
+# Run the requests from top to bottom. The title changes every run, so you can run the file again.
 
-### 1) Anna invites John (lower case)
-# EXPECT 200, guestDocument "*****45", NO guestId, NO full number
-POST {{baseUrl}}/api/app/myinvitation/create
+### 1) Anna creates a report                          # EXPECT 200, status 0 (Open)
+{{
+  exports.title = "Shower is broken " + Date.now();
+}}
+# @name createReport
+@carlToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEwNjNkNjYzLTU5ZDktNDdkMy05M2Y0LWY0NjZmZGJhMDA4ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6IiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJDYXJsYSBSb3NzaSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlN0dWRlbnQiLCJzdHVkZW50SWQiOiI3IiwiZXhwIjoxODU2ODEyMzE4LCJpc3MiOiJEb3JtUGF5bWVudFN5c3RlbUFQSSIsImF1ZCI6IkRvcm1QYXltZW50U3lzdGVtQ2xpZW50cyJ9.QE1H4tpvsQm3ZbVE-R2aClHnEgszoxDqTG2j5RAcY9o
+POST {{baseUrl}}/api/app/MyProblemReport/create
 Content-Type: application/json
+Authorization: Bearer {{carlToken}}
+
+{
+  "title": "bathrom probleme",
+  "description": "No hot water since this morning."
+}
+
+{{
+  exports.reportId = response.parsedBody.payload.id;
+}}
+
+### 2) Empty title                                    # EXPECT 400
+@carlToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEwNjNkNjYzLTU5ZDktNDdkMy05M2Y0LWY0NjZmZGJhMDA4ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6IiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJDYXJsYSBSb3NzaSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlN0dWRlbnQiLCJzdHVkZW50SWQiOiI3IiwiZXhwIjoxODU2ODEyMzE4LCJpc3MiOiJEb3JtUGF5bWVudFN5c3RlbUFQSSIsImF1ZCI6IkRvcm1QYXltZW50U3lzdGVtQ2xpZW50cyJ9.QE1H4tpvsQm3ZbVE-R2aClHnEgszoxDqTG2j5RAcY9o
+POST {{baseUrl}}/api/app/MyProblemReport/create
+Content-Type: application/json
+Authorization: Bearer {{carlToken}}
+
+{
+  "title": "",
+  "description": "bathrom problem"
+}
+
+### 3) Title too long (151 characters)                # EXPECT 400
+POST {{baseUrl}}/api/app/MyProblemReport/create
+Content-Type: application/json
+Authorization: Bearer {{carlToken}}
+
+{
+  "title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "description": "Some text"
+}
+
+
+### 6) Anna lists her reports                         # EXPECT 200, the new report is in the list
+GET {{baseUrl}}/api/app/MyProblemReport/my-reports
+Authorization: Bearer {{carlToken}}
+
+### 7) Anna reads her own report                      # EXPECT 200
+GET {{baseUrl}}/api/app/MyProblemReport/{{reportId}}
 Authorization: Bearer {{annaToken}}
 
-{ "GuestFullName": "John Smith", "GuestDocumentNumber": "ab1234545", "DocumentType": "Passport" }
-
-### 2) Anna again, same month
-# EXPECT 409, and NO new row in Guests (the ZZ row must not appear)
-POST {{baseUrl}}/api/app/myinvitation/create
-Content-Type: application/json
-Authorization: Bearer {{annaToken}}
-
-{ "GuestFullName": "Someone Else", "GuestDocumentNumber": "ZZ9999999", "DocumentType": "Passport" }
-
-### 3) Bob invites the SAME person (spaces + upper case)
-# EXPECT 200, still 1 guest, number saved as AB1234545
-POST {{baseUrl}}/api/app/myinvitation/create
-Content-Type: application/json
+### 8) Bob reads Anna's report                        # EXPECT 404 (not 403: Bob must not learn it exists)
+GET {{baseUrl}}/api/app/MyProblemReport/{{reportId}}
 Authorization: Bearer {{bobToken}}
 
-{ "GuestFullName": "John Smith", "GuestDocumentNumber": "  AB1234545  ", "DocumentType": "Passport" }
+### 9) Bob lists his reports                          # EXPECT 200, does NOT contain Anna's report
+GET {{baseUrl}}/api/app/MyProblemReport/my-reports
+Authorization: Bearer {{bobToken}}
 
-### 4) Anna's list
-# EXPECT masked numbers only, no guest id
-GET {{baseUrl}}/api/app/myinvitation
-Authorization: Bearer {{annaToken}}
+### 10) A student calls the staff endpoint            # EXPECT 403
+GET {{baseUrl}}/api/admin/ProblemReport/get-all
+Authorization: Bearer {{carlToken}}
+X-Building-Id: 1
 
-### 5) Staff: same number, OTHER type
-# EXPECT 200, NEW guest (2 rows)
-# @name g2
-POST {{baseUrl}}/api/admin/guest/create
+### 11) Staff list, all reports                       # EXPECT 200, with pagination
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjgwNzMyNGI0LTNkYTUtNDlhYy05NTBmLTZmYjNlNzdjYjk0ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImFkbWluQGRvcm0uY29tIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6IkFkbWluIFVzZXIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTg1NjgxMTU1OCwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.2KqVtCb-j8-fFGG1hEVZDQuWk0iyRcozQ-7JQGEnrdE
+GET {{baseUrl}}/api/admin/ProblemReport/get-all?pageIndex=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
+
+### 12) Staff list, only Open                         # EXPECT 200, all items have status 0
+GET {{baseUrl}}/api/admin/ProblemReport/get-all?status=0
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
+
+### 13) Page size too big (1000)                      # EXPECT 200, at most 50 items
+GET {{baseUrl}}/api/admin/ProblemReport/get-all?pageSize=1000
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
+
+### 14) Staff reads one report                        # EXPECT 200
+GET {{baseUrl}}/api/admin/ProblemReport/{{reportId}}
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 15) Report that does not exist                    # EXPECT 404
+GET {{baseUrl}}/api/admin/ProblemReport/999999
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
+
+### 16) Forbidden move: Open -> Resolved              # EXPECT 409
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
 
-{ "fullName": "Other Person", "documentNumber": "ab1234545", "documentType": "NationalIdCard" }
+{ "status": 2 }
 
-### 6) Staff: same pair as John
-# EXPECT 200, SAME id as John
-POST {{baseUrl}}/api/admin/guest/create
+### 17) Open -> InProgress                            # EXPECT 200, status 1, updatedAt is filled
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
 
-{ "fullName": "John Smith", "documentNumber": "AB1234545", "documentType": "Passport" }
+{ "status": 1 }
 
-### 7) List, no filters       # EXPECT 200, 2 guests
-GET {{baseUrl}}/api/admin/guest/get-all
-Authorization: Bearer {{managerToken}}
-
-### 8) Filter prefix + type   # EXPECT only John
-GET {{baseUrl}}/api/admin/guest/get-all?documentNumber=ab12&documentType=Passport
-Authorization: Bearer {{managerToken}}
-
-### 9) Filter number only     # EXPECT both guests
-GET {{baseUrl}}/api/admin/guest/get-all?documentNumber=AB1234545
-Authorization: Bearer {{managerToken}}
-
-### 10) Move "Other Person" to Passport   # EXPECT 409
-# If {{g2...}} is empty, write the id of "Other Person" by hand (look at request 5).
-PUT {{baseUrl}}/api/admin/guest/update/{{g2.res.parsedBody.payload.id}}
+### 18) InProgress -> Resolved                        # EXPECT 200, status 2
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
 
-{ "documentType": "Passport" }
+{ "status": 2 }
 
-### 11) Change only the name   # EXPECT 200, number and type unchanged
-PUT {{baseUrl}}/api/admin/guest/update/{{g2.res.parsedBody.payload.id}}
+### 19) Resolved -> Open (student says "not fixed")   # EXPECT 200, status 0
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
 
-{ "fullName": "Other Person Renamed" }
+{ "status": 0 }
 
-### 12) Empty document number  # EXPECT 400
-POST {{baseUrl}}/api/admin/guest/create
+### 20) A status number that does not exist           # EXPECT 400
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
 
-{ "fullName": "No Number", "documentNumber": "", "documentType": "Passport" }
+{ "status": 99 }
+
+### 21) Change status of a missing report             # EXPECT 404
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/999999
+Content-Type: application/json
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+{ "status": 1 }
+
+
+
+
+# student 
+
+### 1) Room 103
+# @name room103
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjgwNzMyNGI0LTNkYTUtNDlhYy05NTBmLTZmYjNlNzdjYjk0ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImFkbWluQGRvcm0uY29tIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6IkFkbWluIFVzZXIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTg1NjgxMTU1OCwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.2KqVtCb-j8-fFGG1hEVZDQuWk0iyRcozQ-7JQGEnrdE
+POST {{baseUrl}}/api/admin/room/create
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
+
+{ "roomNumber": 105, "capacity": 2, "floorNumber": 1 }
+
+{{
+  exports.carlaRoomId = response.parsedBody.payload.id;
+}}
+
+### 2) Student Carla
+# @name carla
+POST {{baseUrl}}/api/admin/student/create
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
+
+{ "firstName": "Carla", "lastName": "Rossi", "email": "s098003@student.tu.kielce.pl", "studentNumber": "s098003", "password": "Pass123!" }
+
+{{
+  exports.carlaId = response.parsedBody.payload.id;
+}}
+
+### 3) Carla -> room 103
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjgwNzMyNGI0LTNkYTUtNDlhYy05NTBmLTZmYjNlNzdjYjk0ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImFkbWluQGRvcm0uY29tIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6IkFkbWluIFVzZXIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTg1NjgxMTU1OCwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.2KqVtCb-j8-fFGG1hEVZDQuWk0iyRcozQ-7JQGEnrdE
+
+POST {{baseUrl}}/api/admin/reservation/student
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Building-Id: 1
+
+{ "StudentId": 7, "RoomId" :10 , "CheckIn": "2026-12-01T00:00:00" }
+
+### 4) Carla logs in
+POST {{baseUrl}}/api/auth/student-login
+Content-Type: application/json
+
+{ "studentNumber": "s098003", "password": "Pass123!" }
+
+{{
+  exports.carlaToken = response.parsedBody.payload.token;
+}}
+

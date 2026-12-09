@@ -1,0 +1,153 @@
+# Problem reports: student side + staff side.
+# Needs: {{annaToken}}, {{bobToken}} (setup/04-login-students.http)
+#        {{receptionistToken}}       (setup/02-staff.http), building 1.
+# Status numbers: Open = 0, InProgress = 1, Resolved = 2.
+# Run the requests from top to bottom. The title changes every run, so you can run the file again.
+
+### 1) Anna creates a report                          # EXPECT 200, status 0 (Open)
+{{
+  exports.title = "Shower is broken " + Date.now();
+}}
+# @name createReport
+POST {{baseUrl}}/api/app/MyProblemReport/create
+Content-Type: application/json
+Authorization: Bearer {{annaToken}}
+
+{
+  "title": "bathrom",
+  "description": "No hot water since this morning."
+}
+
+{{
+  exports.reportId = response.parsedBody.payload.id;
+}}
+
+### 2) Empty title                                    # EXPECT 400
+POST {{baseUrl}}/api/app/MyProblemReport/create
+Content-Type: application/json
+Authorization: Bearer {{annaToken}}
+
+{
+  "title": "",
+  "description": "Some text"
+}
+
+### 3) Title too long (151 characters)                # EXPECT 400
+POST {{baseUrl}}/api/app/MyProblemReport/create
+Content-Type: application/json
+Authorization: Bearer {{annaToken}}
+
+{
+  "title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "description": "Some text"
+}
+
+### 4) The same report again (double tap)            # EXPECT 409
+POST {{baseUrl}}/api/app/MyProblemReport/create
+Content-Type: application/json
+Authorization: Bearer {{annaToken}}
+
+{
+  "title": "{{title}}",
+  "description": "No hot water since this morning."
+}
+
+### 5) No token                                       # EXPECT 401
+POST {{baseUrl}}/api/app/MyProblemReport/create
+Content-Type: application/json
+
+{ "title": "x", "description": "y" }
+
+### 6) Anna lists her reports                         # EXPECT 200, the new report is in the list
+GET {{baseUrl}}/api/app/MyProblemReport/my-reports
+Authorization: Bearer {{annaToken}}
+
+### 7) Anna reads her own report                      # EXPECT 200
+GET {{baseUrl}}/api/app/MyProblemReport/{{reportId}}
+Authorization: Bearer {{annaToken}}
+
+### 8) Bob reads Anna's report                        # EXPECT 404 (not 403: Bob must not learn it exists)
+GET {{baseUrl}}/api/app/MyProblemReport/{{reportId}}
+Authorization: Bearer {{bobToken}}
+
+### 9) Bob lists his reports                          # EXPECT 200, does NOT contain Anna's report
+GET {{baseUrl}}/api/app/MyProblemReport/my-reports
+Authorization: Bearer {{bobToken}}
+
+### 10) A student calls the staff endpoint            # EXPECT 403
+GET {{baseUrl}}/api/admin/ProblemReport/get-all
+Authorization: Bearer {{annaToken}}
+X-Building-Id: 1
+
+### 11) Staff list, all reports                       # EXPECT 200, with pagination
+GET {{baseUrl}}/api/admin/ProblemReport/get-all?pageIndex=1&pageSize=10
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 12) Staff list, only Open                         # EXPECT 200, all items have status 0
+GET {{baseUrl}}/api/admin/ProblemReport/get-all?status=0
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 13) Page size too big (1000)                      # EXPECT 200, at most 50 items
+GET {{baseUrl}}/api/admin/ProblemReport/get-all?pageSize=1000
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 14) Staff reads one report                        # EXPECT 200
+GET {{baseUrl}}/api/admin/ProblemReport/{{reportId}}
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 15) Report that does not exist                    # EXPECT 404
+GET {{baseUrl}}/api/admin/ProblemReport/999999
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+### 16) Forbidden move: Open -> Resolved              # EXPECT 409
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
+Content-Type: application/json
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+{ "status": 2 }
+
+### 17) Open -> InProgress                            # EXPECT 200, status 1, updatedAt is filled
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
+Content-Type: application/json
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+{ "status": 1 }
+
+### 18) InProgress -> Resolved                        # EXPECT 200, status 2
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
+Content-Type: application/json
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+{ "status": 2 }
+
+### 19) Resolved -> Open (student says "not fixed")   # EXPECT 200, status 0
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
+Content-Type: application/json
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+{ "status": 0 }
+
+### 20) A status number that does not exist           # EXPECT 400
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
+Content-Type: application/json
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+{ "status": 99 }
+
+### 21) Change status of a missing report             # EXPECT 404
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/999999
+Content-Type: application/json
+Authorization: Bearer {{receptionistToken}}
+X-Building-Id: 1
+
+{ "status": 1 }
