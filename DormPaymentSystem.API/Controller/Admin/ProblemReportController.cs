@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using DormPaymentSystem.API.Middleware;
 using DormPaymentSystem.API.requests.app.ReportProblem;
 using DormPaymentSystem.Core.common;
 using DormPaymentSystem.Core.Enums;
@@ -11,6 +12,9 @@ using Microsoft.AspNetCore.Mvc;
 namespace DormPaymentSystem.API.Controller.Admin
 {
 
+    // [RequireBuilding] is required: without it the middleware never sets BuildingId,
+    // the query filter sees null and returns the reports of ALL buildings to any staff member.
+    [RequireBuilding]
     public class ProblemReportController : AdminControllerBase
     {
         private readonly IProblemReportService _service;
