@@ -1,0 +1,117 @@
+# Deploys the API to SmarterASP on every push to the `deploy` branch.
+#
+# Repository secrets (Settings > Secrets and variables > Actions > Secrets):
+#   FTP_SERVER            win8194.site4now.net
+#   FTP_USERNAME          the FTP user limited to this site's folder
+#   FTP_PASSWORD          its password
+#   DB_CONNECTION_STRING  Data Source=sqlXXXX.site4now.net;Initial Catalog=db_...;User Id=db_..._admin;Password=...;TrustServerCertificate=True
+#   JWT_SECRET_KEY        a random string of at least 32 characters; never change it, or every login token stops working
+#
+# Repository variables (same page, Variables tab), both optional:
+#   SITE_URL  the site's address, e.g. http://webdeveloper-001-site40.site4now.net; the last step checks that it answers
+#   FTP_DIR   the site's folder as the FTP user sees it; leave unset when the FTP user is limited to the site (then it is /)
+
+name: Deploy to SmarterASP
+
+on:
+  push:
+    branches: [deploy]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-smarterasp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_DIR: ${{ vars.FTP_DIR || '/' }}
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The API is .NET 9; the test project is .NET 10.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+
+      - name: Build and test
+        run: dotnet test DormPaymentSystem.sln -c Release
+
+      # OutOfProcess: several ASP.NET Core sites share one IIS app pool on this account,
+      # and InProcess apps in a shared pool fail with "HTTP Error 500.34".
+      - name: Publish
+        run: >
+          dotnet publish DormPaymentSystem.API/DormPaymentSystem.API.csproj
+          -c Release -o publish
+          -r win-x64 --self-contained false
+          -p:UseAppHost=false
+          -p:AspNetCoreHostingModel=OutOfProcess
+          -p:SatelliteResourceLanguages=en
+
+      # IIS runs the app as Production, so it reads appsettings.Production.json over appsettings.json.
+      - name: Write production settings
+        env:
+          DB: ${{ secrets.DB_CONNECTION_STRING }}
+          JWT: ${{ secrets.JWT_SECRET_KEY }}
+        run: |
+          jq -n --arg db "$DB" --arg jwt "$JWT" \
+            '{ConnectionStrings: {DefaultConnection: $db}, JwtSettings: {SecretKey: $jwt}}' \
+            > publish/appsettings.Production.json
+
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version '9.0.*'
+
+      # app_offline.htm stops the running app so its DLLs can be replaced.
+      - name: Take the site offline
+        id: offline
+        run: |
+          echo '<html><body><h1>Updating, back in a minute.</h1></body></html>' > app_offline.htm
+          curl -sS --ssl-reqd -u "$FTP_USERNAME:$FTP_PASSWORD" -T app_offline.htm "ftp://$FTP_SERVER$FTP_DIR"
+
+      - name: Update the database
+        env:
+          DB: ${{ secrets.DB_CONNECTION_STRING }}
+        run: >
+          dotnet ef database update
+          --project DormPaymentSystem.Data
+          --startup-project DormPaymentSystem.API
+          --connection "$DB"
+
+      # Uploads only the files that changed since the last deploy. It never deletes files it did not upload,
+      # so the uploads/ folder with users' images is safe.
+      - name: Upload the app
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./publish/
+          server-dir: ${{ env.FTP_DIR == '/' && './' || env.FTP_DIR }}
+
+      # Runs even when an earlier step failed, so the site never stays offline.
+      - name: Bring the site back online
+        if: always() && steps.offline.outcome == 'success'
+        run: |
+          curl -sS --ssl-reqd -u "$FTP_USERNAME:$FTP_PASSWORD" -Q "DELE ${FTP_DIR}app_offline.htm" "ftp://$FTP_SERVER$FTP_DIR" > /dev/null
+
+      # Any answer below 500 means the app started (404 on / is fine). On a new database the first start
+      # can fail once while the admin user is created, so it retries.
+      - name: Check the site answers
+        if: vars.SITE_URL != ''
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "${{ vars.SITE_URL }}/" || true)
+            echo "Try $i: HTTP $code"
+            if [ "$code" != "000" ] && [ "$code" -lt 500 ]; then exit 0; fi
+            sleep 6
+          done
+          echo "The site did not answer without an error."
+          exit 1
