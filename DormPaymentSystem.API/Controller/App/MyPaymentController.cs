@@ -32,12 +32,20 @@ namespace DormPaymentSystem.API.Controller.App
         {
             var studentId = GetCurrentStudentId();
 
+            // never trust paging values from the client: keep them in a safe range
+            if (pageIndex < 1) pageIndex = 1;
+            if (pageSize < 1) pageSize = 10;
+            if (pageSize > 50) pageSize = 50;
+
             // get the active reservation for the student
 
             var reservation = await _reservationService.GetActiveReservationByStudentIdAsync(studentId);
 
+            // no active reservation = nothing to show (not an error): empty list, same shape
             if (reservation == null)
-                return Ok(new Response<string>("No active reservation found."));
+                return Ok(new Response<IEnumerable<PaymentResponse>>(
+                    new List<PaymentResponse>(),
+                    new Pagination(pageIndex, pageSize, 0)));
 
             var (payments, totalCount) = await _paymentService.GetAllPaymentsAsync(
                 reservationId: reservation.Id,
@@ -45,15 +53,10 @@ namespace DormPaymentSystem.API.Controller.App
                 pageIndex: pageIndex,
                 pageSize: pageSize
 
-            ); // Assuming a maximum of 100 payments for simplicity
+            );
 
             var pagination = new Pagination(pageIndex, pageSize, totalCount);
-            if (payments == null)
-            {
-                return NotFound(new Response<string>("No payments found."));
-            }
-
-            return Ok(new Response<IEnumerable<PaymentResponse>>(payments.Select(p => new PaymentResponse(p)).ToList()));
+            return Ok(new Response<IEnumerable<PaymentResponse>>(payments.Select(p => new PaymentResponse(p)).ToList(), pagination));
         }
 
         [HttpGet("pending")]
@@ -68,8 +71,9 @@ namespace DormPaymentSystem.API.Controller.App
 
             var reservation = await _reservationService.GetActiveReservationByStudentIdAsync(studentId);
 
+            // no active reservation = no pending payments (empty list, not an error)
             if (reservation == null)
-                return Ok(new Response<string>("No active reservation found."));
+                return Ok(new Response<IEnumerable<PaymentResponse>>(new List<PaymentResponse>()));
 
             var (payments, _) = await _paymentService.GetAllPaymentsAsync(
                 reservationId: reservation.Id,
@@ -91,8 +95,9 @@ namespace DormPaymentSystem.API.Controller.App
 
             var reservation = await _reservationService.GetActiveReservationByStudentIdAsync(studentId);
 
+            // no active reservation = nothing to sum: a summary with all numbers at 0
             if (reservation == null)
-                return Ok(new Response<string>("No active reservation found."));
+                return Ok(new Response<PaymentSummaryResponse>(new PaymentSummaryResponse()));
 
             var (payments, _) = await _paymentService.GetAllPaymentsAsync(
                 reservationId: reservation.Id,
@@ -122,7 +127,6 @@ namespace DormPaymentSystem.API.Controller.App
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            // 1. studentId = GetCurrentStudentId()
             var studentId = GetCurrentStudentId();
             var payment = await _paymentService.GetPaymentByIdAsync(id, studentId);
             return Ok(new Response<PaymentResponse>(new PaymentResponse(payment)));
