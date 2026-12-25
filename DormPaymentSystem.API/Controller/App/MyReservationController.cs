@@ -50,7 +50,7 @@ namespace DormPaymentSystem.API.Controller.App
                 pageSize
              );
 
-            var pagination = new Pagination(pageIndex, pageSize, totalCount);
+            var pagination = new Pagination(pageSize, pageIndex, totalCount);
 
             return Ok(new Response<IEnumerable<ReservationResponse>>(items.Select(r => new ReservationResponse(r)).ToList(), pagination));
 
