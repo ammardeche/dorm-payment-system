@@ -1,3 +1,9 @@
 {
-  "cSpell.words": ["desactivated"]
+  "cSpell.words": ["desactivated"],
+  "rest-client.environmentVariables": {
+    "$shared": {
+      "baseUrl": "http://localhost:5001",
+      "buildingId": "1"
+    }
+  }
 }

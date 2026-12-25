@@ -118,5 +118,15 @@ namespace DormPaymentSystem.API.Controller.App
             return Ok(new Response<PaymentSummaryResponse>(summary));
         }
 
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            // 1. studentId = GetCurrentStudentId()
+            var studentId = GetCurrentStudentId();
+            var payment = await _paymentService.GetPaymentByIdAsync(id, studentId);
+            return Ok(new Response<PaymentResponse>(new PaymentResponse(payment)));
+        }
+
     }
 }

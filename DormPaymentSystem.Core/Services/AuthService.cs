@@ -276,8 +276,15 @@ namespace DormPaymentSystem.Core.Services
             return receptionist;
         }
 
+        public Task ForgotPasswordAsync(string login)
+        {
+            throw new NotImplementedException();
+        }
 
-
+        public Task ResetPasswordAsync(string login, string token, string newPassword)
+        {
+            throw new NotImplementedException();
+        }
     }
 
 }

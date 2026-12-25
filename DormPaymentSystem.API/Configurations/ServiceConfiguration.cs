@@ -75,7 +75,7 @@ namespace DormPaymentSystem.API.Configurations
 
             // now
             _service.AddSingleton<IEmailSender, ConsoleEmailSender>();
-          
+
             // later
             // _service.AddSingleton<IEmailSender, SmtpEmailSender>();
 

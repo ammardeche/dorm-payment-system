@@ -15,7 +15,7 @@ namespace DormPaymentSystem.Core.Interfaces
             int pageIndex = 1,
             int pageSize = 10);
 
-        Task<Payment?> GetPaymentByIdAsync(int id);
+        Task<Payment?> GetPaymentByIdAsync(int id, int? studentId = null);
         Task<Payment?> GetPaymentByReceiptNumberAsync(string receiptNumber);
 
         // mark an existing pending payment as paid
