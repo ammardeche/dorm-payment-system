@@ -59,7 +59,7 @@ namespace DormPaymentSystem.Core.Services
         public async Task<Payment?> GetPaymentByIdAsync(int id, int? studentId = null)
         {
             var payment = await _paymentRepository.GetPaymentById(id);
-            if (payment == null || payment.Reservation.StudentId != studentId)
+            if (payment == null || (studentId.HasValue && payment.Reservation.StudentId != studentId))
                 throw new AppNotFoundException("Payment not found.");
             return payment;
         }
