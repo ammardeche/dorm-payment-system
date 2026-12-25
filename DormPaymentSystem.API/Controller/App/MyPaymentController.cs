@@ -45,7 +45,7 @@ namespace DormPaymentSystem.API.Controller.App
             if (reservation == null)
                 return Ok(new Response<IEnumerable<PaymentResponse>>(
                     new List<PaymentResponse>(),
-                    new Pagination(pageIndex, pageSize, 0)));
+                    new Pagination(pageSize, pageIndex, 0)));
 
             var (payments, totalCount) = await _paymentService.GetAllPaymentsAsync(
                 reservationId: reservation.Id,
@@ -55,7 +55,7 @@ namespace DormPaymentSystem.API.Controller.App
 
             );
 
-            var pagination = new Pagination(pageIndex, pageSize, totalCount);
+            var pagination = new Pagination(pageSize, pageIndex, totalCount);
             return Ok(new Response<IEnumerable<PaymentResponse>>(payments.Select(p => new PaymentResponse(p)).ToList(), pagination));
         }
 
