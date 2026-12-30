@@ -3,7 +3,7 @@
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
-{ "email": "manager.a@dorm.local", "password": "Manager@123" }
+{ "email": "manager.a@dorm.local", "password": "{{managerPassword}}" }
 
 {{
   $global.managerToken = response.parsedBody.payload.token;
