@@ -3,7 +3,7 @@
 # @name update a student 
 PUT {{baseUrl}}/api/admin/student/update/2
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: {{buildingId}}
 {
   "firstName": "Sophia",

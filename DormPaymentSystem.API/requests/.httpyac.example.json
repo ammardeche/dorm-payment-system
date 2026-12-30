@@ -1,0 +1,14 @@
+{
+  "environments": {
+    "$shared": {
+      "baseUrl": "http://localhost:5001",
+      "buildingId": 1,
+      "adminEmail": "admin@dorm.com",
+      "adminPassword": "Admin@123",
+      "managerPassword": "Manager@123",
+      "receptionistPassword": "CHANGE_ME",
+      "studentPassword": "CHANGE_ME",
+      "studentNewPassword": "CHANGE_ME_TOO"
+    }
+  }
+}

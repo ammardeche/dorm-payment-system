@@ -1,6 +1,6 @@
 GET {{baseUrl}}/api/admin/student/stats
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: {{buildingId}}
 {
   "firstName": "Sophia",

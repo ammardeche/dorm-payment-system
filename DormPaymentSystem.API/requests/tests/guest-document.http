@@ -1,6 +1,6 @@
 # Problem reports: student side + staff side.
-# Needs: {{annaToken}}, {{bobToken}} (setup/04-login-students.http)
-#        {{receptionistToken}}       (setup/02-staff.http), building 1.
+# Needs: {{$global.annaToken}}, {{$global.bobToken}} (setup/04-login-students.http)
+#        {{$global.receptionistToken}}       (setup/02-staff.http), building 1.
 # Status numbers: Open = 0, InProgress = 1, Resolved = 2.
 # Run the requests from top to bottom. The title changes every run, so you can run the file again.
 
@@ -9,10 +9,9 @@
   exports.title = "Shower is broken " + Date.now();
 }}
 # @name createReport
-@carlToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEwNjNkNjYzLTU5ZDktNDdkMy05M2Y0LWY0NjZmZGJhMDA4ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6IiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJDYXJsYSBSb3NzaSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlN0dWRlbnQiLCJzdHVkZW50SWQiOiI3IiwiZXhwIjoxODU2ODEyMzE4LCJpc3MiOiJEb3JtUGF5bWVudFN5c3RlbUFQSSIsImF1ZCI6IkRvcm1QYXltZW50U3lzdGVtQ2xpZW50cyJ9.QE1H4tpvsQm3ZbVE-R2aClHnEgszoxDqTG2j5RAcY9o
 POST {{baseUrl}}/api/app/MyProblemReport/create
 Content-Type: application/json
-Authorization: Bearer {{carlToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 {
   "title": "bathrom probleme",
@@ -24,10 +23,9 @@ Authorization: Bearer {{carlToken}}
 }}
 
 ### 2) Empty title                                    # EXPECT 400
-@carlToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEwNjNkNjYzLTU5ZDktNDdkMy05M2Y0LWY0NjZmZGJhMDA4ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6IiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJDYXJsYSBSb3NzaSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlN0dWRlbnQiLCJzdHVkZW50SWQiOiI3IiwiZXhwIjoxODU2ODEyMzE4LCJpc3MiOiJEb3JtUGF5bWVudFN5c3RlbUFQSSIsImF1ZCI6IkRvcm1QYXltZW50U3lzdGVtQ2xpZW50cyJ9.QE1H4tpvsQm3ZbVE-R2aClHnEgszoxDqTG2j5RAcY9o
 POST {{baseUrl}}/api/app/MyProblemReport/create
 Content-Type: application/json
-Authorization: Bearer {{carlToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 {
   "title": "",
@@ -37,7 +35,7 @@ Authorization: Bearer {{carlToken}}
 ### 3) Title too long (151 characters)                # EXPECT 400
 POST {{baseUrl}}/api/app/MyProblemReport/create
 Content-Type: application/json
-Authorization: Bearer {{carlToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 {
   "title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
@@ -47,87 +45,86 @@ Authorization: Bearer {{carlToken}}
 
 ### 6) Anna lists her reports                         # EXPECT 200, the new report is in the list
 GET {{baseUrl}}/api/app/MyProblemReport/my-reports
-Authorization: Bearer {{carlToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 ### 7) Anna reads her own report                      # EXPECT 200
 GET {{baseUrl}}/api/app/MyProblemReport/{{reportId}}
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 ### 8) Bob reads Anna's report                        # EXPECT 404 (not 403: Bob must not learn it exists)
 GET {{baseUrl}}/api/app/MyProblemReport/{{reportId}}
-Authorization: Bearer {{bobToken}}
+Authorization: Bearer {{$global.bobToken}}
 
 ### 9) Bob lists his reports                          # EXPECT 200, does NOT contain Anna's report
 GET {{baseUrl}}/api/app/MyProblemReport/my-reports
-Authorization: Bearer {{bobToken}}
+Authorization: Bearer {{$global.bobToken}}
 
 ### 10) A student calls the staff endpoint            # EXPECT 403
 GET {{baseUrl}}/api/admin/ProblemReport/get-all
-Authorization: Bearer {{carlToken}}
+Authorization: Bearer {{$global.annaToken}}
 X-Building-Id: 1
 
 ### 11) Staff list, all reports                       # EXPECT 200, with pagination
-@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjgwNzMyNGI0LTNkYTUtNDlhYy05NTBmLTZmYjNlNzdjYjk0ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImFkbWluQGRvcm0uY29tIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6IkFkbWluIFVzZXIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTg1NjgxMTU1OCwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.2KqVtCb-j8-fFGG1hEVZDQuWk0iyRcozQ-7JQGEnrdE
 GET {{baseUrl}}/api/admin/ProblemReport/get-all?pageIndex=1&pageSize=10
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 ### 12) Staff list, only Open                         # EXPECT 200, all items have status 0
 GET {{baseUrl}}/api/admin/ProblemReport/get-all?status=0
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 ### 13) Page size too big (1000)                      # EXPECT 200, at most 50 items
 GET {{baseUrl}}/api/admin/ProblemReport/get-all?pageSize=1000
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 ### 14) Staff reads one report                        # EXPECT 200
 GET {{baseUrl}}/api/admin/ProblemReport/{{reportId}}
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 ### 15) Report that does not exist                    # EXPECT 404
 GET {{baseUrl}}/api/admin/ProblemReport/999999
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 ### 16) Forbidden move: Open -> Resolved              # EXPECT 409
-PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 2 }
 
 ### 17) Open -> InProgress                            # EXPECT 200, status 1, updatedAt is filled
-PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 1 }
 
 ### 18) InProgress -> Resolved                        # EXPECT 200, status 2
-PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 2 }
 
 ### 19) Resolved -> Open (student says "not fixed")   # EXPECT 200, status 0
-PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 0 }
 
 ### 20) A status number that does not exist           # EXPECT 400
-PUT {{baseUrl}}/api/admin/ProblemReport/change-status/6
+PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 99 }
@@ -135,7 +132,7 @@ X-Building-Id: 1
 ### 21) Change status of a missing report             # EXPECT 404
 PUT {{baseUrl}}/api/admin/ProblemReport/change-status/999999
 Content-Type: application/json
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 { "status": 1 }
@@ -143,14 +140,15 @@ X-Building-Id: 1
 
 
 
-# student 
+# ============================================================
+# PART 2: Carla (creates her own room and student, then logs in)
+# ============================================================
 
-### 1) Room 103
-# @name room103
-@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjgwNzMyNGI0LTNkYTUtNDlhYy05NTBmLTZmYjNlNzdjYjk0ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImFkbWluQGRvcm0uY29tIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6IkFkbWluIFVzZXIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTg1NjgxMTU1OCwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.2KqVtCb-j8-fFGG1hEVZDQuWk0iyRcozQ-7JQGEnrdE
+### C1) Room 105
+# @name room105
 POST {{baseUrl}}/api/admin/room/create
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "roomNumber": 105, "capacity": 2, "floorNumber": 1 }
@@ -159,34 +157,33 @@ X-Building-Id: 1
   exports.carlaRoomId = response.parsedBody.payload.id;
 }}
 
-### 2) Student Carla
+### C2) Student Carla
 # @name carla
 POST {{baseUrl}}/api/admin/student/create
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
-{ "firstName": "Carla", "lastName": "Rossi", "email": "s098003@student.tu.kielce.pl", "studentNumber": "s098003", "password": "Pass123!" }
+{ "firstName": "Carla", "lastName": "Rossi", "email": "s098003@student.tu.kielce.pl", "studentNumber": "s098003", "password": "{{studentPassword}}" }
 
 {{
   exports.carlaId = response.parsedBody.payload.id;
 }}
 
-### 3) Carla -> room 103
-@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjgwNzMyNGI0LTNkYTUtNDlhYy05NTBmLTZmYjNlNzdjYjk0ZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImFkbWluQGRvcm0uY29tIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6IkFkbWluIFVzZXIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTg1NjgxMTU1OCwiaXNzIjoiRG9ybVBheW1lbnRTeXN0ZW1BUEkiLCJhdWQiOiJEb3JtUGF5bWVudFN5c3RlbUNsaWVudHMifQ.2KqVtCb-j8-fFGG1hEVZDQuWk0iyRcozQ-7JQGEnrdE
+### C3) Carla -> room 105
 
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
-{ "StudentId": 7, "RoomId" :10 , "CheckIn": "2026-12-01T00:00:00" }
+{ "StudentId": {{carlaId}}, "RoomId": {{carlaRoomId}}, "CheckIn": "2026-12-01T00:00:00" }
 
-### 4) Carla logs in
+### C4) Carla logs in
 POST {{baseUrl}}/api/auth/student-login
 Content-Type: application/json
 
-{ "studentNumber": "s098003", "password": "Pass123!" }
+{ "studentNumber": "s098003", "password": "{{studentPassword}}" }
 
 {{
   exports.carlaToken = response.parsedBody.payload.token;

@@ -2,4 +2,4 @@
 
 GET {{baseUrl}}/api/app/myinvitation/can-invite
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}

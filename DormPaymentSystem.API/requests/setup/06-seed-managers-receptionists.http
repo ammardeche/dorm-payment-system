@@ -1,0 +1,238 @@
+# SEED: 5 managers (one per building) + 1 receptionist created by each manager.
+# Run ONCE on a fresh database, top to bottom ("Send all" or one by one).
+# Needs: setup/01-login-admin.http first (it saves {{$global.adminToken}}). Building ids 1 to 5 are seeded.
+#
+# Accounts created (all passwords: managerPassword for managers, receptionistPassword for receptionists)
+#   manager1@dorm.local -> building 1      reception1@dorm.local (created BY manager1)
+#   manager2@dorm.local -> building 2      reception2@dorm.local
+#   manager3@dorm.local -> building 3      reception3@dorm.local
+#   manager4@dorm.local -> building 4      reception4@dorm.local
+#   manager5@dorm.local -> building 5      reception5@dorm.local
+# Running it twice gives 409 (email already registered). Drop the database to start again.
+
+################################################################
+# MANAGER 1  ->  building 1
+################################################################
+
+### 1.1) Admin creates manager 1           # EXPECT 200
+POST {{baseUrl}}/api/auth/register-staff
+Content-Type: application/json
+Authorization: Bearer {{$global.adminToken}}
+
+{ "firstName": "Piotr", "lastName": "Kowalski", "email": "manager1@dorm.local", "password": "{{managerPassword}}", "role": "Manager" }
+
+### 1.2) Manager 1 logs in -> saves mgr1Token and mgr1Id
+# @name loginManager1
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "manager1@dorm.local", "password": "{{managerPassword}}" }
+
+{{
+  const t = response.parsedBody.payload.token;
+  $global.mgr1Token = t;
+  const claims = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString());
+  $global.mgr1Id = claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
+}}
+
+### 1.3) Admin gives building 1 to manager 1   # EXPECT 200
+POST {{baseUrl}}/api/admin/user/{{$global.mgr1Id}}/buildings/1
+Authorization: Bearer {{$global.adminToken}}
+
+### 1.4) Manager 1 creates a receptionist in building 1   # EXPECT 200
+POST {{baseUrl}}/api/auth/register-receptionist
+Content-Type: application/json
+Authorization: Bearer {{$global.mgr1Token}}
+
+{ "firstName": "Reception1", "lastName": "Test", "email": "reception1@dorm.local", "password": "{{receptionistPassword}}", "buildingId": 1 }
+
+################################################################
+# MANAGER 2  ->  building 2
+################################################################
+
+### 2.1) Admin creates manager 2           # EXPECT 200
+POST {{baseUrl}}/api/auth/register-staff
+Content-Type: application/json
+Authorization: Bearer {{$global.adminToken}}
+
+{ "firstName": "Maria", "lastName": "Nowak", "email": "manager2@dorm.local", "password": "{{managerPassword}}", "role": "Manager" }
+
+### 2.2) Manager 2 logs in -> saves mgr2Token and mgr2Id
+# @name loginManager2
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "manager2@dorm.local", "password": "{{managerPassword}}" }
+
+{{
+  const t = response.parsedBody.payload.token;
+  $global.mgr2Token = t;
+  const claims = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString());
+  $global.mgr2Id = claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
+}}
+
+### 2.3) Admin gives building 2 to manager 2   # EXPECT 200
+POST {{baseUrl}}/api/admin/user/{{$global.mgr2Id}}/buildings/2
+Authorization: Bearer {{$global.adminToken}}
+
+### 2.4) Manager 2 creates a receptionist in building 2   # EXPECT 200
+POST {{baseUrl}}/api/auth/register-receptionist
+Content-Type: application/json
+Authorization: Bearer {{$global.mgr2Token}}
+
+{ "firstName": "Reception2", "lastName": "Test", "email": "reception2@dorm.local", "password": "{{receptionistPassword}}", "buildingId": 2 }
+
+################################################################
+# MANAGER 3  ->  building 3
+################################################################
+
+### 3.1) Admin creates manager 3           # EXPECT 200
+POST {{baseUrl}}/api/auth/register-staff
+Content-Type: application/json
+Authorization: Bearer {{$global.adminToken}}
+
+{ "firstName": "Jan", "lastName": "Wisniewski", "email": "manager3@dorm.local", "password": "{{managerPassword}}", "role": "Manager" }
+
+### 3.2) Manager 3 logs in -> saves mgr3Token and mgr3Id
+# @name loginManager3
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "manager3@dorm.local", "password": "{{managerPassword}}" }
+
+{{
+  const t = response.parsedBody.payload.token;
+  $global.mgr3Token = t;
+  const claims = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString());
+  $global.mgr3Id = claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
+}}
+
+### 3.3) Admin gives building 3 to manager 3   # EXPECT 200
+POST {{baseUrl}}/api/admin/user/{{$global.mgr3Id}}/buildings/3
+Authorization: Bearer {{$global.adminToken}}
+
+### 3.4) Manager 3 creates a receptionist in building 3   # EXPECT 200
+POST {{baseUrl}}/api/auth/register-receptionist
+Content-Type: application/json
+Authorization: Bearer {{$global.mgr3Token}}
+
+{ "firstName": "Reception3", "lastName": "Test", "email": "reception3@dorm.local", "password": "{{receptionistPassword}}", "buildingId": 3 }
+
+################################################################
+# MANAGER 4  ->  building 4
+################################################################
+
+### 4.1) Admin creates manager 4           # EXPECT 200
+POST {{baseUrl}}/api/auth/register-staff
+Content-Type: application/json
+Authorization: Bearer {{$global.adminToken}}
+
+{ "firstName": "Ewa", "lastName": "Wojcik", "email": "manager4@dorm.local", "password": "{{managerPassword}}", "role": "Manager" }
+
+### 4.2) Manager 4 logs in -> saves mgr4Token and mgr4Id
+# @name loginManager4
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "manager4@dorm.local", "password": "{{managerPassword}}" }
+
+{{
+  const t = response.parsedBody.payload.token;
+  $global.mgr4Token = t;
+  const claims = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString());
+  $global.mgr4Id = claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
+}}
+
+### 4.3) Admin gives building 4 to manager 4   # EXPECT 200
+POST {{baseUrl}}/api/admin/user/{{$global.mgr4Id}}/buildings/4
+Authorization: Bearer {{$global.adminToken}}
+
+### 4.4) Manager 4 creates a receptionist in building 4   # EXPECT 200
+POST {{baseUrl}}/api/auth/register-receptionist
+Content-Type: application/json
+Authorization: Bearer {{$global.mgr4Token}}
+
+{ "firstName": "Reception4", "lastName": "Test", "email": "reception4@dorm.local", "password": "{{receptionistPassword}}", "buildingId": 4 }
+
+################################################################
+# MANAGER 5  ->  building 5
+################################################################
+
+### 5.1) Admin creates manager 5           # EXPECT 200
+POST {{baseUrl}}/api/auth/register-staff
+Content-Type: application/json
+Authorization: Bearer {{$global.adminToken}}
+
+{ "firstName": "Tomasz", "lastName": "Kaminski", "email": "manager5@dorm.local", "password": "{{managerPassword}}", "role": "Manager" }
+
+### 5.2) Manager 5 logs in -> saves mgr5Token and mgr5Id
+# @name loginManager5
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "manager5@dorm.local", "password": "{{managerPassword}}" }
+
+{{
+  const t = response.parsedBody.payload.token;
+  $global.mgr5Token = t;
+  const claims = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString());
+  $global.mgr5Id = claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
+}}
+
+### 5.3) Admin gives building 5 to manager 5   # EXPECT 200
+POST {{baseUrl}}/api/admin/user/{{$global.mgr5Id}}/buildings/5
+Authorization: Bearer {{$global.adminToken}}
+
+### 5.4) Manager 5 creates a receptionist in building 5   # EXPECT 200
+POST {{baseUrl}}/api/auth/register-receptionist
+Content-Type: application/json
+Authorization: Bearer {{$global.mgr5Token}}
+
+{ "firstName": "Reception5", "lastName": "Test", "email": "reception5@dorm.local", "password": "{{receptionistPassword}}", "buildingId": 5 }
+
+################################################################
+# CHECKS
+################################################################
+
+### C1) Manager 1 tries to create a receptionist in building 2   # EXPECT 403
+POST {{baseUrl}}/api/auth/register-receptionist
+Content-Type: application/json
+Authorization: Bearer {{$global.mgr1Token}}
+
+{ "firstName": "Wrong", "lastName": "Building", "email": "wrong.building@dorm.local", "password": "{{receptionistPassword}}", "buildingId": 2 }
+
+### C2) Same email again (manager 1, building 1)   # EXPECT 409
+POST {{baseUrl}}/api/auth/register-receptionist
+Content-Type: application/json
+Authorization: Bearer {{$global.mgr1Token}}
+
+{ "firstName": "Reception1", "lastName": "Test", "email": "reception1@dorm.local", "password": "{{receptionistPassword}}", "buildingId": 1 }
+
+### C3) Receptionist 1 logs in -> saves rec1Token
+# @name loginReception1
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "reception1@dorm.local", "password": "{{receptionistPassword}}" }
+
+{{
+  $global.rec1Token = response.parsedBody.payload.token;
+}}
+
+### C4) Receptionist 1 in building 1   # EXPECT 200
+GET {{baseUrl}}/api/admin/room/get-all
+Authorization: Bearer {{$global.rec1Token}}
+X-Building-Id: 1
+
+
+### C6) A receptionist cannot create receptionists   # EXPECT 403
+
+POST {{baseUrl}}/api/auth/register-receptionist
+Content-Type: application/json
+Authorization: Bearer {{$global.rec1Token}}
+
+{ "firstName": "Not", "lastName": "Allowed", "email": "not.allowed@dorm.local", "password": "{{receptionistPassword}}", "buildingId": 1 }
+
+### C7) Admin lists receptionists   # EXPECT 200, receptionist 1 to 5 are there
+GET {{baseUrl}}/api/admin/user/receptionists
+Authorization: Bearer {{$global.adminToken}}

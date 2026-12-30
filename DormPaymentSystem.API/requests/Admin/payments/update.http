@@ -2,7 +2,7 @@
 ## UPDATE PAYMENT
 PUT {{baseUrl}}/api/admin/payment/update/2
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: {{buildingId}}
 
 {

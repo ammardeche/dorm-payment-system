@@ -1,11 +1,11 @@
-# Total collected in a date range (Paid payments, by PaymentDate). Needs {{receptionistToken}} (setup/02-staff.http), building 1.
+# Total collected in a date range (Paid payments, by PaymentDate). Needs {{$global.receptionistToken}} (setup/02-staff.http), building 1.
 
 ### 1) Valid range                             # EXPECT 200, one number
 GET {{baseUrl}}/api/admin/payment/total?startDate=2026-01-01&endDate=2027-01-01
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 ### 2) startDate after endDate                 # EXPECT 422
 GET {{baseUrl}}/api/admin/payment/total?startDate=2028-12-01&endDate=2027-01-01
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1

@@ -5,6 +5,6 @@
 # GET DORMITORY SETTINGS  
 GET {{baseUrl}}/api/admin/dormitorysettings
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: {{buildingId}}
 

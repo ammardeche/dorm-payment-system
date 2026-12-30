@@ -1,4 +1,10 @@
+### Student login (Anna) -> saves {{$global.annaToken}} (same request as setup/04-login-students.http)
+# @name loginAnna
 POST {{baseUrl}}/api/auth/student-login
 Content-Type: application/json
 
-{ "studentNumber": "s025858", "password": "Student@123" }
+{ "studentNumber": "s98082", "password": "Mourad@123" }
+
+{{
+  $global.annaToken = response.parsedBody.payload.token;
+}}
