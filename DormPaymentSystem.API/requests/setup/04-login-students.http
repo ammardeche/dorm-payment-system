@@ -5,7 +5,7 @@
 POST {{baseUrl}}/api/auth/student-login
 Content-Type: application/json
 
-{ "studentNumber": "s025858", "password": "Student@123" }
+{ "studentNumber": "s098001", "password": "{{studentPassword}}" }
 
 {{
   exports.annaToken = response.parsedBody.payload.token;
@@ -16,7 +16,7 @@ Content-Type: application/json
 POST {{baseUrl}}/api/auth/student-login
 Content-Type: application/json
 
-{ "studentNumber": "s098002", "password": "Pass123!" }
+{ "studentNumber": "s098002", "password": "{{studentPassword}}" }
 
 {{
   exports.bobToken = response.parsedBody.payload.token;
