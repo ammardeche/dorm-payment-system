@@ -4,7 +4,7 @@
 # @name deactivate Students
 POST {{baseUrl}}/api/admin/student/deactivate/2
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 x-Building-Id : 1 
 
 {
@@ -15,5 +15,5 @@ x-Building-Id : 1
 
 POST {{baseUrl}}/api/admin/student/reactivate/2
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1

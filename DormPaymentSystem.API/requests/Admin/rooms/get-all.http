@@ -3,10 +3,10 @@
 
 GET {{baseUrl}}/api/admin/room/get-all?pageSize=100
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 GET {{baseUrl}}/api/admin/room/get-all?roomNumber=10
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: {{buildingId}}

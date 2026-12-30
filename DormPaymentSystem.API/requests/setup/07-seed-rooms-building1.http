@@ -18,7 +18,7 @@ Content-Type: application/json
 { "email": "manager1@dorm.local", "password": "{{managerPassword}}" }
 
 {{
-  exports.mgr1Token = response.parsedBody.payload.token;
+  $global.mgr1Token = response.parsedBody.payload.token;
 }}
 
 ### 2) Receptionist 1 logs in -> saves rec1Token
@@ -29,14 +29,14 @@ Content-Type: application/json
 { "email": "reception1@dorm.local", "password": "{{receptionistPassword}}" }
 
 {{
-  exports.rec1Token = response.parsedBody.payload.token;
+  $global.rec1Token = response.parsedBody.payload.token;
 }}
 
 ### 3) Manager 1 creates 8 rooms in building 1      # EXPECT 200 x8
 # @loop for 8
 POST {{baseUrl}}/api/admin/room/create
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1
 
 { "RoomNumber": {{ rooms[$index].n }}, "FloorNumber": {{ rooms[$index].f }}, "Capacity": 2 }
@@ -44,30 +44,30 @@ X-Building-Id: 1
 ### 4) Same room number again                        # EXPECT an error (duplicate), write down the status
 POST {{baseUrl}}/api/admin/room/create
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1
 
 { "RoomNumber": 101, "FloorNumber": 1, "Capacity": 2 }
 
 ### 5) Receptionist 1 lists the rooms of building 1  # EXPECT 200, 8 rooms
 GET {{baseUrl}}/api/admin/room/get-all?pageSize=100
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 ### 6) Receptionist 1, building 2                    # EXPECT 403
 GET {{baseUrl}}/api/admin/room/get-all
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 ### 7) Manager 1, building 2                         # EXPECT 403
 GET {{baseUrl}}/api/admin/room/get-all
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 2
 
 ### 8) Receptionist 1 tries to CREATE a room         # DECIDE what you expect, then see what happens
 POST {{baseUrl}}/api/admin/room/create
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 { "RoomNumber": 301, "FloorNumber": 3, "Capacity": 2 }

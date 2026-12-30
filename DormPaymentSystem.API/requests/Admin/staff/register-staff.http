@@ -2,7 +2,7 @@
 
 POST {{baseUrl}}/api/auth/register-staff
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 
 {
   "firstName": "sofia",
@@ -16,7 +16,7 @@ Authorization: Bearer {{adminToken}}
 ### Create a receptionist (run as Admin)
 POST {{baseUrl}}/api/auth/register-receptionist
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{$global.managerToken}}
 
 {
   "firstName": "kolawska",
@@ -45,7 +45,7 @@ Content-Type: application/json
 ### 1) Admin asks for the receptionists (uses the normal admin token)
 # EXPECT 200
 GET {{baseUrl}}/api/admin/user/receptionists
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 
 ### 2) Receptionist asks for the same thing (uses her token)
 # EXPECT 403 (receptionists are not allowed here)

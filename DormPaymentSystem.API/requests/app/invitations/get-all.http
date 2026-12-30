@@ -1,12 +1,12 @@
 
 GET {{baseUrl}}/api/app/myinvitation/
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 
 POST {{baseUrl}}/api/admin/reservation/invitation
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 { "InvitationId": 1, "RoomId": 1, "CheckIn": "2026-11-23T14:00:00", "CheckOut": "2026-11-25T12:00:00" }

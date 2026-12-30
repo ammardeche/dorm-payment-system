@@ -2,5 +2,5 @@
 ###  CREATE GUEST RESERVATION
 POST {{baseUrl}}/api/admin/reservation/guest
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1

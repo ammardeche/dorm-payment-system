@@ -3,11 +3,11 @@
 # Get All Invitations 
 GET {{baseUrl}}/api/admin/invitation/get-all
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 POST {{baseUrl}}/api/admin/reservation/invitation
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 { "InvitationId": 2, "RoomId": 1,"CheckIn": "2026-11-23T14:00:00", "CheckOut": "2026-11-25T12:00:00" }

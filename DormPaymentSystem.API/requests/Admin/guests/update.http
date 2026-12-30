@@ -2,7 +2,7 @@
 
 PUT {{baseUrl}}/api/admin/guest/update/2
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 
 {
   "fullName": "John M. Doe",

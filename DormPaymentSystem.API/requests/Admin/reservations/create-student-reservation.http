@@ -2,7 +2,7 @@
 ###  CREATE STUDENT RESERVATION
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id :1 
 
 {
@@ -14,7 +14,7 @@ X-Building-Id :1
 ### TEST 1: check-in on the 12th of this month (first month -> due on the check-in day)
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 { "StudentId": 1, "RoomId": 2, "CheckIn": "2026-11-12T00:00:00" }
@@ -22,7 +22,7 @@ X-Building-Id: 1
 ### TEST 2: check-in in October (two months of payments: Oct and Nov)
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 { "StudentId": 3, "RoomId": 3, "CheckIn": "2026-10-10T00:00:00" }

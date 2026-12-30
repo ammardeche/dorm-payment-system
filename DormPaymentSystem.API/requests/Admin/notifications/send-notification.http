@@ -2,7 +2,7 @@
 ### 1) Send to all students, building 1     # EXPECT 200
 POST {{baseUrl}}/api/admin/notification/send/all
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1
 
 { "Title": "kitchen will be on maintantce", "Message": "Only building 1" }
@@ -12,7 +12,7 @@ X-Building-Id: 1
 
 ### 3) My notifications, header 1            # EXPECT only what the ADMIN received in building 1
 GET {{baseUrl}}/api/admin/notification/my
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 2
 
 ### 1) Anna (building 1), header 1
@@ -20,7 +20,7 @@ X-Building-Id: 2
 ### 1) Send notification to Anna      # EXPECT 200
 POST {{baseUrl}}/api/admin/notification/send/student/9f7fca73-8cd3-4b25-9da3-c973fc7245fc
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1
 
 { "Title": "anna please come to the office ", "Message": "Anna u need to come to the office", "Type": "GeneralAnnouncement" }
@@ -29,7 +29,7 @@ X-Building-Id: 1
 # EXPECT 200
 POST {{baseUrl}}/api/admin/notification/send/student/c0bd2910-6cf7-4c7a-820c-2c3e18074b28
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1
 
 { "Title": "oliwia", "Message": "oliwia came today okey", "Type": "GeneralAnnouncement" }

@@ -1,34 +1,34 @@
-# Files: CSV, Excel, PDF. Needs {{receptionistToken}} (setup/02-staff.http), building 1.
+# Files: CSV, Excel, PDF. Needs {{$global.receptionistToken}} (setup/02-staff.http), building 1.
 # `>>!` saves the response next to this file (overwrites). Close the file in Excel/PDF viewer before sending again.
 # *.csv, *.xlsx and *.pdf are in .gitignore.
 
 ### 1) CSV                                     # EXPECT 200, payments-export.csv
 GET {{baseUrl}}/api/admin/payment/export?startDate=2026-01-01&endDate=2027-01-01
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 >>! ./payments-export.csv
 
 ### 2) Excel                                   # EXPECT 200, payments-export.xlsx
 GET {{baseUrl}}/api/admin/payment/export-excel?startDate=2026-01-01&endDate=2027-01-01
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 >>! ./payments-export.xlsx
 
 ### 3) PDF report for one month                # EXPECT 200, report-test.pdf
 GET {{baseUrl}}/api/admin/payment/report-pdf?year=2026&month=11
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 >>! ./report-test.pdf
 
 ### 4) Bad dates                               # EXPECT 422
 GET {{baseUrl}}/api/admin/payment/export?startDate=2027-01-01&endDate=2026-01-01
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 ### 5) Bad month                               # EXPECT 422
 GET {{baseUrl}}/api/admin/payment/report-pdf?year=2026&month=13
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1

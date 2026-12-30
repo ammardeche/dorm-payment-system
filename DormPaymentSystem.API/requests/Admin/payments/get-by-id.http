@@ -3,5 +3,5 @@
 ## GET PAYMENT BY ID
 GET {{baseUrl}}/api/admin/payment/7
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1

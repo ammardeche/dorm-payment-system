@@ -1,7 +1,7 @@
 
 POST {{baseUrl}}/api/app/myinvitation/create
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 {
   "GuestFullName": "Aziz",

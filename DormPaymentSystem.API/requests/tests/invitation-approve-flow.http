@@ -1,5 +1,5 @@
 # FLOW: student invites -> receptionist approves -> check-out
-# Before you run: you need  {{rec1Token}} (receptionist, building 1)  and  {{annaToken}} (active student WITH a room in building 1).
+# Before you run: you need  {{$global.rec1Token}} (receptionist, building 1)  and  {{$global.annaToken}} (active student WITH a room in building 1).
 # Run top to bottom. Write the status of each step.
 #
 # SQL before: Emilia must have an active reservation.
@@ -13,7 +13,7 @@
 # @name invite
 POST {{baseUrl}}/api/app/myinvitation/create
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 { "GuestFullName": "Karim Test", "GuestDocumentNumber": "KT100200", "DocumentType": "Passport" }
 
@@ -24,38 +24,38 @@ Authorization: Bearer {{annaToken}}
 ### 2) Emilia invites AGAIN (same month)                    # EXPECT 409, and NO new guest in SQL
 POST {{baseUrl}}/api/app/myinvitation/create
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 { "GuestFullName": "Second Guest", "GuestDocumentNumber": "SG300400", "DocumentType": "Passport" }
 
 ### 3) Receptionist sees only the Pending ones    
 GET {{baseUrl}}/api/admin/invitation/get-all
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 ### 4) Receptionist approves                                # EXPECT 200, status Used, reservationId filled
 POST {{baseUrl}}/api/admin/invitation/approve/3
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 ### 5) Approve the SAME invitation again                    # EXPECT 409 "must be pending"
 POST {{baseUrl}}/api/admin/invitation/approve/3
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 ### 6) Approve an invitation that does not exist            # EXPECT 404
 POST {{baseUrl}}/api/admin/invitation/approve/99999
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 ### 7) Approve with a token of another building             # EXPECT 403 (header 2) 
 POST {{baseUrl}}/api/admin/invitation/approve/3
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 2
 
 ### 8) Student token on the approve endpoint                # EXPECT 403
 POST {{baseUrl}}/api/admin/invitation/approve/3
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 X-Building-Id: 1
 
 ### 9) Find the new reservation id (see SQL below), then check-out.

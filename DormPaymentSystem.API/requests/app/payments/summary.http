@@ -1,5 +1,5 @@
 
 GET {{baseUrl}}/api/app/mypayment/summary
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 

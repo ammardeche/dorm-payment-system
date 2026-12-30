@@ -1,6 +1,6 @@
 # Problem reports: student side + staff side.
-# Needs: {{annaToken}}, {{bobToken}} (setup/04-login-students.http)
-#        {{receptionistToken}}       (setup/02-staff.http), building 1.
+# Needs: {{$global.annaToken}}, {{$global.bobToken}} (setup/04-login-students.http)
+#        {{$global.receptionistToken}}       (setup/02-staff.http), building 1.
 # Status numbers: Open = 0, InProgress = 1, Resolved = 2.
 # Run the requests from top to bottom. The title changes every run, so you can run the file again.
 
@@ -11,7 +11,7 @@
 # @name createReport
 POST {{baseUrl}}/api/app/MyProblemReport/create
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 {
   "title": "bathrom probleme",
@@ -25,7 +25,7 @@ Authorization: Bearer {{annaToken}}
 ### 2) Empty title                                    # EXPECT 400
 POST {{baseUrl}}/api/app/MyProblemReport/create
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 {
   "title": "",
@@ -35,7 +35,7 @@ Authorization: Bearer {{annaToken}}
 ### 3) Title too long (151 characters)                # EXPECT 400
 POST {{baseUrl}}/api/app/MyProblemReport/create
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 {
   "title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
@@ -45,54 +45,54 @@ Authorization: Bearer {{annaToken}}
 
 ### 6) Anna lists her reports                         # EXPECT 200, the new report is in the list
 GET {{baseUrl}}/api/app/MyProblemReport/my-reports
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 ### 7) Anna reads her own report                      # EXPECT 200
 GET {{baseUrl}}/api/app/MyProblemReport/{{reportId}}
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 
 ### 8) Bob reads Anna's report                        # EXPECT 404 (not 403: Bob must not learn it exists)
 GET {{baseUrl}}/api/app/MyProblemReport/{{reportId}}
-Authorization: Bearer {{bobToken}}
+Authorization: Bearer {{$global.bobToken}}
 
 ### 9) Bob lists his reports                          # EXPECT 200, does NOT contain Anna's report
 GET {{baseUrl}}/api/app/MyProblemReport/my-reports
-Authorization: Bearer {{bobToken}}
+Authorization: Bearer {{$global.bobToken}}
 
 ### 10) A student calls the staff endpoint            # EXPECT 403
 GET {{baseUrl}}/api/admin/ProblemReport/get-all
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 X-Building-Id: 1
 
 ### 11) Staff list, all reports                       # EXPECT 200, with pagination
 GET {{baseUrl}}/api/admin/ProblemReport/get-all?pageIndex=1&pageSize=10
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 ### 12) Staff list, only Open                         # EXPECT 200, all items have status 0
 GET {{baseUrl}}/api/admin/ProblemReport/get-all?status=0
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 ### 13) Page size too big (1000)                      # EXPECT 200, at most 50 items
 GET {{baseUrl}}/api/admin/ProblemReport/get-all?pageSize=1000
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 ### 14) Staff reads one report                        # EXPECT 200
 GET {{baseUrl}}/api/admin/ProblemReport/{{reportId}}
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 ### 15) Report that does not exist                    # EXPECT 404
 GET {{baseUrl}}/api/admin/ProblemReport/999999
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 ### 16) Forbidden move: Open -> Resolved              # EXPECT 409
 PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 2 }
@@ -100,7 +100,7 @@ X-Building-Id: 1
 ### 17) Open -> InProgress                            # EXPECT 200, status 1, updatedAt is filled
 PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 1 }
@@ -108,7 +108,7 @@ X-Building-Id: 1
 ### 18) InProgress -> Resolved                        # EXPECT 200, status 2
 PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 2 }
@@ -116,7 +116,7 @@ X-Building-Id: 1
 ### 19) Resolved -> Open (student says "not fixed")   # EXPECT 200, status 0
 PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 0 }
@@ -124,7 +124,7 @@ X-Building-Id: 1
 ### 20) A status number that does not exist           # EXPECT 400
 PUT {{baseUrl}}/api/admin/ProblemReport/change-status/{{reportId}}
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "status": 99 }
@@ -132,7 +132,7 @@ X-Building-Id: 1
 ### 21) Change status of a missing report             # EXPECT 404
 PUT {{baseUrl}}/api/admin/ProblemReport/change-status/999999
 Content-Type: application/json
-Authorization: Bearer {{receptionistToken}}
+Authorization: Bearer {{$global.receptionistToken}}
 X-Building-Id: 1
 
 { "status": 1 }
@@ -148,7 +148,7 @@ X-Building-Id: 1
 # @name room105
 POST {{baseUrl}}/api/admin/room/create
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "roomNumber": 105, "capacity": 2, "floorNumber": 1 }
@@ -161,7 +161,7 @@ X-Building-Id: 1
 # @name carla
 POST {{baseUrl}}/api/admin/student/create
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "firstName": "Carla", "lastName": "Rossi", "email": "s098003@student.tu.kielce.pl", "studentNumber": "s098003", "password": "{{studentPassword}}" }
@@ -174,7 +174,7 @@ X-Building-Id: 1
 
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 { "StudentId": {{carlaId}}, "RoomId": {{carlaRoomId}}, "CheckIn": "2026-12-01T00:00:00" }

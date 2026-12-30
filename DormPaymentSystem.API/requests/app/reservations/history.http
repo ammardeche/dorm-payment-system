@@ -2,5 +2,5 @@
 
 GET {{baseUrl}}/api/app/myreservation/history
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}
 

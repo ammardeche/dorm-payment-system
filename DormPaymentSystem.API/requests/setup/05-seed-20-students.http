@@ -13,7 +13,7 @@
 # @loop for 20
 POST {{baseUrl}}/api/admin/student/create
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 
 {
   "firstName": "{{firstNames[$index]}}",
@@ -27,12 +27,12 @@ Authorization: Bearer {{adminToken}}
 ### 2) LOAD THE SEEDED STUDENTS (to get their real ids)
 # @name students
 GET {{baseUrl}}/api/admin/student/get-all?pageSize=100&studentNumber=s0981
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 
 ### 3) LOAD ALL ROOMS (to get their real ids)
 # @name rooms
 GET {{baseUrl}}/api/admin/room/get-all?pageSize=100
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 
 ### 4) CREATE 20 RESERVATIONS. Run ONCE.
 # @ref students
@@ -40,7 +40,7 @@ Authorization: Bearer {{adminToken}}
 # @loop for 20
 POST {{baseUrl}}/api/admin/reservation/student
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 
 {
   "StudentId": {{ students.payload[$index].id }},

@@ -1,4 +1,4 @@
 
 GET {{baseUrl}}/api/app/mypayment/my-payments?status=Overdue
 Content-Type: application/json
-Authorization: Bearer {{annaToken}}
+Authorization: Bearer {{$global.annaToken}}

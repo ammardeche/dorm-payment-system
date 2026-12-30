@@ -1,10 +1,10 @@
-### Manager login -> saves {{managerToken}} (same request as setup/02-staff.http step 3)
+### Manager login -> saves {{$global.managerToken}} (same request as setup/02-staff.http step 3)
 # @name loginManager
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
-{ "email": "manager.a@dorm.local", "password": "{{managerPassword}}" }
+{ "email": "manager.a@dorm.local", "password": "Manager@123" }
 
 {{
-  exports.managerToken = response.parsedBody.payload.token;
+  $global.managerToken = response.parsedBody.payload.token;
 }}

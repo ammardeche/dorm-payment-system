@@ -1,7 +1,7 @@
 ### Register a guest (find-or-create by document type + number)
 POST {{baseUrl}}/api/admin/guest/create
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 
 {
   "fullName": "ahmed ammar",

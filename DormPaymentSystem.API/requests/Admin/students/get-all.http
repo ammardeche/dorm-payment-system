@@ -7,6 +7,6 @@
 
 GET {{baseUrl}}/api/admin/student/get-all
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id : 1
 

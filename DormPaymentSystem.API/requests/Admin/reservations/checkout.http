@@ -2,5 +2,5 @@
 ###  CHECKOUT RESERVATION
 POST {{baseUrl}}/api/admin/reservation/checkout/8
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1

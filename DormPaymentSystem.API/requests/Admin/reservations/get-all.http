@@ -2,13 +2,13 @@
 ###  GET ALL RESERVATIONS
 GET {{baseUrl}}/api/admin/reservation/get-all
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1
 
 GET {{baseUrl}}/api/admin/reservation/get-all?studentId=7
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: {{buildingId}}
 
 GET {{baseUrl}}/api/admin/payment/get-all?reservationId=1
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: {{buildingId}}

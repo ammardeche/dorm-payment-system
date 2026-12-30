@@ -4,7 +4,7 @@
 ## GET BY RECEPIENT NUMBER
 GET {{baseUrl}}/api/admin/payment/receipt/AUTO-202611-3
 Content-Type: application/json
-Authorization: Bearer {{rec1Token}}
+Authorization: Bearer {{$global.rec1Token}}
 X-Building-Id: 1
 
 

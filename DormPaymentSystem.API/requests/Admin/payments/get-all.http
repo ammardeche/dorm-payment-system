@@ -1,7 +1,7 @@
 ## GET ALL PAYMENTS
 GET {{baseUrl}}/api/admin/payment/get-all
 Content-Type: application/json
-Authorization: Bearer {{managerToken}}
+Authorization: Bearer {{$global.managerToken}}
 X-Building-Id: 1
 
 
@@ -9,7 +9,7 @@ X-Building-Id: 1
 ## USING QUERY PARAMS
 GET {{baseUrl}}/api/admin/payment/get-all?reservationId=1&status=Paid&startDate=2026-06-01&endDate=2026-06-30&receivedById=user123&dueToday=false&pageIndex=1&pageSize=10
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: {{buildingId}}
 
 

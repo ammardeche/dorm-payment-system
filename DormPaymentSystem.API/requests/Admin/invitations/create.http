@@ -5,7 +5,7 @@
 # Create an invitation 
 POST {{baseUrl}}/api/admin/invitation/create
 Content-Type: application/json
-Authorization: Bearer {{mgr1Token}}
+Authorization: Bearer {{$global.mgr1Token}}
 X-Building-Id: 1
 {
   "invitedByStudentId": 2,

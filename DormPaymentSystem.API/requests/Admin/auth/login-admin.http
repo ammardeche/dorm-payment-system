@@ -1,10 +1,10 @@
-### Admin login -> saves {{adminToken}} (same request as setup/01-login-admin.http)
+### Admin login -> saves {{$global.adminToken}} (same request as setup/01-login-admin.http)
 # @name loginAdmin
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
-{ "email": "{{adminEmail}}", "password": "{{adminPassword}}" }
+{ "email": "admin@dorm.com", "password": "Admin@123" }
 
 {{
-  exports.adminToken = response.parsedBody.payload.token;
+  $global.adminToken = response.parsedBody.payload.token;
 }}

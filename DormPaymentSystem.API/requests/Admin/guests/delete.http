@@ -5,7 +5,7 @@
 # CREATE GUEST  
 DELETE {{baseUrl}}/api/admin/guest/delete/1
 Content-Type: application/json
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 

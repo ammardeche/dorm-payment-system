@@ -38,7 +38,7 @@ After that, any file in `Admin/`, `app/` or `tests/` works. Tokens expire: if yo
 |---|---|
 | `baseUrl`, `buildingId` | `.httpyac.json` |
 | `adminEmail`, `adminPassword`, `managerPassword`, `receptionistPassword`, `studentPassword`, `studentNewPassword` | `.httpyac.json` |
-| `*Token`, `*Id` | saved by scripts in `setup/` (see the table above) |
+| `*Token`, `*Id` | saved by scripts in `setup/` (see the table above). Use them as `{{$global.adminToken}}`: `exports.x` only works inside one file, `$global.x` works in all files |
 
 ## Who is who
 - `adminEmail`: **Admin** (all buildings, the only role for `register-staff` and `admin/user/*`)
