@@ -1,5 +1,25 @@
+# PAYMENT SUMMARY (student app). Used by SCRUM-6 (paidCount).
+# Needs {{$global.annaToken}} from setup/04-login-students.http (run it first).
+# Anna needs some payments to see real numbers (setup/03 creates her reservation).
 
+### 1) Anna reads her summary
+# EXPECT 200. payload has: totalPaid, totalPending, pendingCount, overdueCount,
+#   totalOverdue, totalExpected, remainingBalance
+# SCRUM-6 ADDS: paidCount  (number of payments with status Paid)
+# CHECK: paidCount + pendingCount + overdueCount = number of Anna's payments
 GET {{baseUrl}}/api/app/mypayment/summary
-Content-Type: application/json
 Authorization: Bearer {{$global.annaToken}}
 
+### 2) Compare with the list
+# EXPECT 200. Count the Paid items. The number must be the same as paidCount in request 1.
+GET {{baseUrl}}/api/app/mypayment/my-payments?pageIndex=1&pageSize=100
+Authorization: Bearer {{$global.annaToken}}
+
+### 3) No token
+# EXPECT 401
+GET {{baseUrl}}/api/app/mypayment/summary
+
+### 4) Bob has his own numbers (not Anna's)
+# EXPECT 200, different counts from request 1
+GET {{baseUrl}}/api/app/mypayment/summary
+Authorization: Bearer {{$global.bobToken}}
