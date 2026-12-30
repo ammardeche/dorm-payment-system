@@ -116,6 +116,7 @@ namespace DormPaymentSystem.API.Controller.App
                 TotalOverdue = TotalOverdue,
                 PendingCount = payments.Count(p => p.Status == PaymentStatus.Pending),
                 OverdueCount = payments.Count(p => p.Status == PaymentStatus.Overdue),
+                PaidCount = payments.Count(p => p.Status == PaymentStatus.Paid),
                 TotalExpected = totalExpected,
                 RemainingBalance = totalExpected - TotalPaid
             };
