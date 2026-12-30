@@ -20,7 +20,7 @@ X-Building-Id: {{buildingA}}
   "email": "s9{{suffix}}1@student.tu.kielce.pl",
   "studentNumber": "s9{{suffix}}1",
   "phoneNumber": "600100101",
-  "password": "Pass123!"
+  "password": "{{studentPassword}}"
 }
 
 ### 2) CREATE student in building B
@@ -37,7 +37,7 @@ X-Building-Id: {{buildingB}}
   "email": "s9{{suffix}}2@student.tu.kielce.pl",
   "studentNumber": "s9{{suffix}}2",
   "phoneNumber": "600100102",
-  "password": "Pass123!"
+  "password": "{{studentPassword}}"
 }
 
 ### 3) CREATE without the building header
@@ -46,7 +46,7 @@ POST {{baseUrl}}/api/admin/student/create
 Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 
-{ "firstName": "X", "lastName": "X", "email": "x@x.pl", "studentNumber": "s9{{suffix}}9", "password": "Pass123!" }
+{ "firstName": "X", "lastName": "X", "email": "x@x.pl", "studentNumber": "s9{{suffix}}9", "password": "{{studentPassword}}" }
 
 ### 4) CREATE in a building you don't belong to
 # EXPECT 403
@@ -55,7 +55,7 @@ Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 X-Building-Id: 99
 
-{ "firstName": "X", "lastName": "X", "email": "x@x.pl", "studentNumber": "s9{{suffix}}9", "password": "Pass123!" }
+{ "firstName": "X", "lastName": "X", "email": "x@x.pl", "studentNumber": "s9{{suffix}}9", "password": "{{studentPassword}}" }
 
 ### 5) CREATE with a duplicate student number (the number of student 1, in building B)
 # EXPECT 409: "Account for student number ... already exists" (numbers are unique across ALL buildings)
@@ -64,7 +64,7 @@ Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 X-Building-Id: {{buildingB}}
 
-{ "firstName": "Dup", "lastName": "Dup", "email": "dup@x.pl", "studentNumber": "s9{{suffix}}1", "password": "Pass123!" }
+{ "firstName": "Dup", "lastName": "Dup", "email": "dup@x.pl", "studentNumber": "s9{{suffix}}1", "password": "{{studentPassword}}" }
 
 ### 6) CREATE with a missing required field
 # EXPECT 400: "Fill all required fields."
@@ -73,7 +73,7 @@ Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 X-Building-Id: {{buildingA}}
 
-{ "lastName": "NoFirstName", "email": "n@x.pl", "studentNumber": "s9{{suffix}}8", "password": "Pass123!" }
+{ "lastName": "NoFirstName", "email": "n@x.pl", "studentNumber": "s9{{suffix}}8", "password": "{{studentPassword}}" }
 
 ### 7) LIST building A
 # EXPECT 200: only Anna (totalCount 1 on a clean database)

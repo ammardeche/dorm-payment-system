@@ -32,7 +32,7 @@ Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 X-Building-Id: {{buildingId}}
 
-{ "firstName": "Anna", "lastName": "Kowalska", "email": "s098001@student.tu.kielce.pl", "studentNumber": "s098001", "password": "Pass123!" }
+{ "firstName": "Anna", "lastName": "Kowalska", "email": "s098001@student.tu.kielce.pl", "studentNumber": "s098001", "password": "{{studentPassword}}" }
 
 ### 5) Student Bob
 POST {{baseUrl}}/api/admin/student/create
@@ -40,7 +40,7 @@ Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 X-Building-Id: {{buildingId}}
 
-{ "firstName": "Bob", "lastName": "Nowak", "email": "s098002@student.tu.kielce.pl", "studentNumber": "s098002", "password": "Pass123!" }
+{ "firstName": "Bob", "lastName": "Nowak", "email": "s098002@student.tu.kielce.pl", "studentNumber": "s098002", "password": "{{studentPassword}}" }
 
 ### 6) Anna -> room 101
 POST {{baseUrl}}/api/admin/reservation/student

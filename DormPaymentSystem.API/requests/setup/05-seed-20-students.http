@@ -21,7 +21,7 @@ Authorization: Bearer {{adminToken}}
   "email": "s0981{{ String($index + 1).padStart(2, '0') }}@student.tu.kielce.pl",
   "studentNumber": "s0981{{ String($index + 1).padStart(2, '0') }}",
   "phoneNumber": "{{ 600100100 + $index }}",
-  "password": "Pass123!"
+  "password": "{{studentPassword}}"
 }
 
 ### 2) LOAD THE SEEDED STUDENTS (to get their real ids)

@@ -24,20 +24,22 @@ X-Building-Id: 1
 
 ### 6) Manager token + header 2            # EXPECT 403 (not their building)
 GET {{baseUrl}}/api/admin/room/get-all
-Authorization: Bearer {{ff}}
+Authorization: Bearer {{managerToken}}
 X-Building-Id: 2
 
 ### 7) Take the building away              # EXPECT 204
-DELETE {{baseUrl}}/api/admin/user/<managerId>/buildings/1
+DELETE {{baseUrl}}/api/admin/user/{{managerId}}/buildings/1
 Authorization: Bearer {{adminToken}}
 
+### 8) Register the manager again   # EXPECT 409 (already registered by setup/02)
 POST {{baseUrl}}/api/auth/register-staff
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
+
 {
   "FirstName": "Marek",
   "LastName": "Nowak",
   "Email": "manager.a@dorm.local",
-  "Password": "Manager@123",
+  "Password": "{{managerPassword}}",
   "Role": "Manager"
 }
