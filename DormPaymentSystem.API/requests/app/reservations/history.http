@@ -1,6 +1,28 @@
+# MY STAY - reservation history (student app). SCRUM-14, used by SCRUM-15/18.
+# Needs {{$global.annaToken}} from setup/04-login-students.http (run it first).
+# Server defaults: pageIndex 1, pageSize 10.
 
-
+### 1) Anna reads her history (default paging)
+# EXPECT 200. payload is a list of reservations (same shape as active.http).
+#   pagination: { pageSize: 10, pageIndex: 1, totalCount: N }
 GET {{baseUrl}}/api/app/myreservation/history
-Content-Type: application/json
 Authorization: Bearer {{$global.annaToken}}
 
+### 2) Small pages (to test Load more in the app)
+# EXPECT 200, at most 1 item, pagination.pageSize = 1. totalCount stays the same as in request 1.
+GET {{baseUrl}}/api/app/myreservation/history?pageIndex=1&pageSize=1
+Authorization: Bearer {{$global.annaToken}}
+
+### 3) A page after the last one
+# EXPECT 200 with an empty list (payload []) and the same totalCount
+GET {{baseUrl}}/api/app/myreservation/history?pageIndex=99&pageSize=10
+Authorization: Bearer {{$global.annaToken}}
+
+### 4) Bob sees only his own history
+# EXPECT 200, no reservation of Anna in the list
+GET {{baseUrl}}/api/app/myreservation/history
+Authorization: Bearer {{$global.bobToken}}
+
+### 5) No token
+# EXPECT 401
+GET {{baseUrl}}/api/app/myreservation/history

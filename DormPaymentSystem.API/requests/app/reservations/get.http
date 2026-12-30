@@ -1,6 +1,31 @@
+# MY STAY - active reservation (student app). SCRUM-14, used by SCRUM-15/16/17.
+# Needs {{$global.annaToken}} and {{$global.bobToken}} from setup/04-login-students.http (run it first).
+# Anna and Bob both have an Active reservation from setup/03 (room 101 and room 102).
 
-
+### 1) Anna reads her active stay
+# EXPECT 200. payload has: id, type ("StudentStay"), status ("Active"), checkIn,
+#   checkOut (null while she lives there), rateSnapshot, totalAmount,
+#   room { id, roomNumber, floorNumber }, student { id, fullName, studentNumber },
+#   guest (null), invitation (null), payments [ { id, amount, receiptNumber, status,
+#   paymentMonth, paymentYear, dueDate } ]
+# The enums are strings, not numbers.
 GET {{baseUrl}}/api/app/myreservation/active
-Content-Type: application/json
 Authorization: Bearer {{$global.annaToken}}
 
+### 2) Bob reads his own stay
+# EXPECT 200, different room (102) and different student from request 1
+GET {{baseUrl}}/api/app/myreservation/active
+Authorization: Bearer {{$global.bobToken}}
+
+### 3) No token
+# EXPECT 401
+GET {{baseUrl}}/api/app/myreservation/active
+
+### 4) Student without an active stay (needs a manual step)
+# Step A: check out Anna's reservation as admin (run it ONCE, id 1 on a fresh database):
+#   POST {{baseUrl}}/api/admin/reservation/checkout/1  with {{$global.adminToken}} and X-Building-Id: {{buildingId}}
+# Step B: run the request below.
+# EXPECT 404. body: success false, statusCode 404, message "No active reservations found for the student."
+# The app must show the "no active stay" screen for this, not an error.
+GET {{baseUrl}}/api/app/myreservation/active
+Authorization: Bearer {{$global.annaToken}}
