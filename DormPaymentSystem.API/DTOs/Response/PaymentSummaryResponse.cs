@@ -6,6 +6,7 @@ namespace DormPaymentSystem.API.DTOs.Response
         public decimal TotalPending { get; set; }
         public int PendingCount { get; set; }
         public int OverdueCount { get; set; }
+        public int PaidCount { get; set; }
         public decimal TotalOverdue { get; set; }
 
         // NEW
