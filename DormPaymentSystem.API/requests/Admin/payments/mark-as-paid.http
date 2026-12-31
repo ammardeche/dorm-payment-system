@@ -1,8 +1,8 @@
 
 ## MARK AS PAID
-POST {{baseUrl}}/api/admin/payment/mark-paid/8
+POST {{baseUrl}}/api/admin/payment/mark-paid/22
 Content-Type: application/json
-Authorization: Bearer {{$global.rec1Token}}
+Authorization: Bearer {{$global.adminToken}}
 X-Building-Id: 1
 
 {
