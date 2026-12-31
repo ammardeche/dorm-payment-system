@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace DormPaymentSystem.API.Controller.App
 {
 
-    [RequireBuilding]
     public class MyReservationController : AppControllerBase
     {
 
@@ -45,9 +44,9 @@ namespace DormPaymentSystem.API.Controller.App
 
             var (items, totalCount) =
              await _reservationService.GetAllReservationsAsync(
-                studentId,
-                pageIndex,
-                pageSize
+                studentId: studentId,
+                pageIndex: pageIndex,
+                pageSize: pageSize
              );
 
             var pagination = new Pagination(pageSize, pageIndex, totalCount);
